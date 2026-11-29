@@ -18,24 +18,27 @@ const DRIVE_API_KEY = process.env.DRIVE_API_KEY || "";
  * first. lh3 is Google's image CDN (built for scale, far more tolerant of bulk
  * than the thumbnail endpoint). The Drive API is tried last, only if a key is set.
  */
-function endpoints(id: string): string[] {
-  const urls = [
-    `https://lh3.googleusercontent.com/d/${id}=w1600`,
-    `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,
+function endpoints(id: string): { url: string; headers?: Record<string, string> }[] {
+  const urls: { url: string; headers?: Record<string, string> }[] = [
+    { url: `https://lh3.googleusercontent.com/d/${id}=w1600` },
+    { url: `https://drive.google.com/thumbnail?id=${id}&sz=w1600` },
   ];
   if (DRIVE_API_KEY) {
-    urls.push(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&key=${DRIVE_API_KEY}&supportsAllDrives=true`);
+    urls.push({
+      url: `https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`,
+      headers: { "x-goog-api-key": DRIVE_API_KEY },
+    });
   }
   return urls;
 }
 
 /** Fetch a Drive image, trying each endpoint with retry/backoff on throttling. */
 async function fetchImage(id: string): Promise<{ buf: Buffer; ct: string } | null> {
-  for (const url of endpoints(id)) {
+  for (const { url, headers } of endpoints(id)) {
     for (const wait of [0, 1500, 5000]) {
       if (wait) await sleep(wait);
       try {
-        const res = await fetch(url, { redirect: "follow" });
+        const res = await fetch(url, { redirect: "follow", headers });
         const ct = (res.headers.get("content-type") || "").toLowerCase();
         if (res.ok && ct.startsWith("image/")) {
           const buf = Buffer.from(await res.arrayBuffer());

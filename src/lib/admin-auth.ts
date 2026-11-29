@@ -13,12 +13,15 @@ export type SessionUser = {
   artistId?: number;
 };
 
+/** Placeholder identity for the non-production admin preview bypass (not a secret). */
+const DEV_BYPASS_EMAIL = "dev@example.com";
+
 /** The signed-in user — or null. */
 export async function getSessionUser(): Promise<SessionUser | null> {
   // Local-only bypass for previewing the admin without email. Hard-gated to
   // non-production so it can never activate on Vercel.
   if (process.env.NODE_ENV !== "production" && process.env.ADMIN_DEV_BYPASS === "1") {
-    return { email: process.env.ADMIN_DEV_EMAIL || "dev@example.com", name: "Dev admin", role: "admin" };
+    return { email: process.env.ADMIN_DEV_EMAIL || DEV_BYPASS_EMAIL, name: "Dev admin", role: "admin" };
   }
   const s = await getSession();
   if (!s) return null;

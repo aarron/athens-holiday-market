@@ -10,6 +10,7 @@ import { ArtistEditor } from "@/components/artist/artist-editor";
 import { SharePanel } from "@/components/artist/share-panel";
 import { ExternalIcon } from "@/components/icons";
 import { EventDayEssentials } from "@/components/artist/event-day-essentials";
+import { chooseSocialPhoto, getSocialPhoto } from "@/lib/social-photo";
 
 export const metadata: Metadata = { title: "Your page", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -18,7 +19,10 @@ export default async function ArtistPortalPage() {
   const { user, artist: base } = await requireArtistAccess();
   const artist = await db.query.artists.findFirst({
     where: eq(artists.id, base.id),
-    with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
+    with: {
+      photos: { orderBy: (p, { asc }) => [asc(p.position)] },
+      application: { columns: { id: true }, with: { photos: { columns: { url: true } } } },
+    },
   });
 
   if (!artist) {
@@ -50,7 +54,12 @@ export default async function ArtistPortalPage() {
   // The share kit only needs a photo, not a published page — so an artist who's
   // mid-edit (or waiting on approval) can still grab their promo images when the
   // "your kit is ready" email lands.
-  const heroPhoto = initial.photoUrls[0] ?? null;
+  // Staff can pick a different photo for the share images in admin.
+  const heroPhoto = chooseSocialPhoto(await getSocialPhoto(artist.id), [initial.photoUrls[0]], [
+    ...initial.photoUrls,
+    ...artist.photos.map((p) => p.url),
+    ...(artist.application?.photos.map((p) => p.url) ?? []),
+  ]);
   const canShare = !!heroPhoto;
 
   const nonprofit = isNonprofitMedium(artist.medium);

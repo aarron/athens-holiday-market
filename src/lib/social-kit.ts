@@ -12,8 +12,9 @@ import { zipSync } from "fflate";
 import { put } from "@vercel/blob";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { applications, applicationPhotos } from "@/db/schema";
+import { applications, applicationPhotos, artists, artistPhotos } from "@/db/schema";
 import { site } from "@/lib/site";
+import { chooseSocialPhoto, readSocialPhotos } from "@/lib/social-photo";
 
 /**
  * Server-side branded spotlight cards. This is the Node/canvas twin of the
@@ -219,8 +220,9 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 /**
  * Render a feed + story spotlight for every accepted artist in a cycle and pack
  * them into a single zip (stored, not deflated — JPEGs are already compressed).
- * Sourced from application photos, which exist from the moment of acceptance
- * (before artists build their own pages).
+ * Each card uses the photo staff chose for socials; otherwise the first photo
+ * on the artist's page, falling back to their first application photo (which
+ * exists from the moment of acceptance, before artists build their pages).
  */
 export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Array; count: number }> {
   const apps = await db
@@ -240,12 +242,40 @@ export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Ar
         .where(inArray(applicationPhotos.applicationId, ids))
         .orderBy(asc(applicationPhotos.position))
     : [];
-  const firstPhoto = new Map<number, string>();
-  for (const p of photoRows) if (!firstPhoto.has(p.applicationId)) firstPhoto.set(p.applicationId, p.url);
+  const appPhotos = new Map<number, string[]>();
+  for (const p of photoRows) appPhotos.set(p.applicationId, [...(appPhotos.get(p.applicationId) ?? []), p.url]);
+
+  // Artist pages (and their photos) for these applications, if built yet.
+  const artistRows = ids.length
+    ? await db
+        .select({ id: artists.id, applicationId: artists.applicationId })
+        .from(artists)
+        .where(inArray(artists.applicationId, ids))
+    : [];
+  const artistIds = artistRows.map((r) => r.id);
+  const pagePhotoRows = artistIds.length
+    ? await db
+        .select({ artistId: artistPhotos.artistId, url: artistPhotos.url })
+        .from(artistPhotos)
+        .where(inArray(artistPhotos.artistId, artistIds))
+        .orderBy(asc(artistPhotos.position))
+    : [];
+  const pagePhotos = new Map<number, string[]>();
+  for (const p of pagePhotoRows) pagePhotos.set(p.artistId, [...(pagePhotos.get(p.artistId) ?? []), p.url]);
+  const artistByApp = new Map<number, number>();
+  for (const r of artistRows) if (r.applicationId != null) artistByApp.set(r.applicationId, r.id);
+  const chosen = await readSocialPhotos();
+
+  const photoFor = (applicationId: number): string | null => {
+    const artistId = artistByApp.get(applicationId);
+    const page = artistId != null ? (pagePhotos.get(artistId) ?? []) : [];
+    const app = appPhotos.get(applicationId) ?? [];
+    return chooseSocialPhoto(artistId != null ? chosen.get(artistId) : null, [page[0], app[0]], [...page, ...app]);
+  };
 
   const files: Record<string, Uint8Array> = {};
   await mapPool(apps, 4, async (a) => {
-    const photo = await loadPhoto(firstPhoto.get(a.id) ?? null);
+    const photo = await loadPhoto(photoFor(a.id));
     const base = `${slugify(a.name) || `artist-${a.id}`}-${a.id}`;
     const [feed, story] = await Promise.all([
       drawCard("square", photo, a.name, a.medium ?? ""),

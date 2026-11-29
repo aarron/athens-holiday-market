@@ -209,7 +209,10 @@ export async function getArtistForAdmin(id: number) {
     where: eq(artists.id, id),
     with: {
       photos: { orderBy: (p, { asc }) => [asc(p.position)] },
-      application: { columns: { id: true, name: true, email: true } },
+      application: {
+        columns: { id: true, name: true, email: true },
+        with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
+      },
     },
   });
 }

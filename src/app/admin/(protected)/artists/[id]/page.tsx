@@ -5,16 +5,38 @@ import { notFound } from "next/navigation";
 import { getArtistForAdmin } from "@/lib/admin-data";
 import { SafeImg } from "@/components/admin/safe-img";
 import { ReviewControls } from "@/components/admin/review-controls";
+import { SocialPhotoPicker, type SocialPhotoOption } from "@/components/admin/social-photo-picker";
+import { requireStaff } from "@/lib/admin-auth";
+import { chooseSocialPhoto, getSocialPhoto } from "@/lib/social-photo";
 
 export const metadata: Metadata = { title: "Review artist", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminArtistReview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const artist = await getArtistForAdmin(Number(id));
+  const [user, artist] = await Promise.all([requireStaff(), getArtistForAdmin(Number(id))]);
   if (!artist) notFound();
+  const chosenSocialPhoto = await getSocialPhoto(artist.id);
 
   const pc = artist.pendingContent;
+  // Every photo the share images could use: the live page, a pending edit,
+  // then the original application (deduped, in that order).
+  const photoOptions: SocialPhotoOption[] = [];
+  const seen = new Set<string>();
+  const addOption = (url: string, source: SocialPhotoOption["source"]) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    photoOptions.push({ url, source });
+  };
+  artist.photos.forEach((p) => addOption(p.url, "page"));
+  (pc?.photoUrls ?? []).forEach((url) => addOption(url, "page"));
+  (artist.application?.photos ?? []).forEach((p) => addOption(p.url, "application"));
+  const currentSocialPhoto = chooseSocialPhoto(
+    chosenSocialPhoto,
+    [artist.photos[0]?.url, artist.application?.photos[0]?.url],
+    seen,
+  );
+
   const socialEntries = Object.entries((pc?.socials ?? {}) as Record<string, string>).filter(
     ([, v]) => v,
   );
@@ -114,6 +136,14 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
           )}
         </div>
       )}
+
+      <SocialPhotoPicker
+        artistId={artist.id}
+        options={photoOptions}
+        chosen={chosenSocialPhoto}
+        current={currentSocialPhoto}
+        canRebuild={user.role === "admin"}
+      />
     </div>
   );
 }

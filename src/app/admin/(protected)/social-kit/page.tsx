@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/db";
 import { artists } from "@/db/schema";
 import { site } from "@/lib/site";
+import { chooseSocialPhoto, readSocialPhotos } from "@/lib/social-photo";
 import {
   SpotlightDownloader,
   type SpotlightArtist,
@@ -18,17 +19,30 @@ export const maxDuration = 300;
 export default async function SocialKitPage() {
   const user = await requireStaff();
 
-  const rows = await db.query.artists.findMany({
-    where: eq(artists.published, true),
-    with: { photos: { orderBy: (p, { asc }) => [asc(p.position)], limit: 1 } },
-    orderBy: (a, { asc }) => [asc(a.name)],
-  });
+  const [rows, chosen] = await Promise.all([
+    db.query.artists.findMany({
+      where: eq(artists.published, true),
+      with: {
+        photos: { orderBy: (p, { asc }) => [asc(p.position)] },
+        application: {
+          columns: { id: true },
+          with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
+        },
+      },
+      orderBy: (a, { asc }) => [asc(a.name)],
+    }),
+    readSocialPhotos(),
+  ]);
 
   const list: SpotlightArtist[] = rows.map((a) => ({
     name: a.name,
     medium: a.medium ?? "",
     slug: a.slug,
-    photoUrl: a.photos[0]?.url ?? null,
+    photoUrl: chooseSocialPhoto(
+      chosen.get(a.id),
+      [a.photos[0]?.url],
+      [...a.photos, ...(a.application?.photos ?? [])].map((p) => p.url),
+    ),
   }));
 
   return (

@@ -127,6 +127,32 @@ Thanks so much, and we hope you apply again next year.
 ${signoff}`,
     },
     {
+      // Send to the "Accepted" segment about 11 days out, nudging artists to
+      // post their share kit. Edit the day count if sending on another date.
+      id: "social-kit-reminder",
+      name: "Social kit reminder (11 days out)",
+      subject: `11 days to go: start sharing the ${site.name} 🎄`,
+      body: `Hi {{first_name}},
+
+The ${site.name} is just 11 days away: **${day1}, and ${day2}, ${time}** in the Big City Bread courtyard.
+
+Now is the time to tell your followers you'll be there. Your social media kit has ready-to-post images, sized for Instagram and Facebook posts and stories, with your photo and the market branding built in. It also has a couple of ready-made captions.
+
+[[Get your social media kit]](${site.url}/artist)
+
+Log in with this email address. We'll send you a one-time link, so there's no password to remember.
+
+**A few tips**
+
+- Post on Facebook, Instagram and anywhere else your customers follow you, such as TikTok, Threads, Bluesky or your newsletter.
+- Tag **${site.social.instagram}** and use **${site.social.hashtag}** so we can reshare your posts.
+- Post more than once. Share a teaser now, a sneak peek of new work next week and a "see you tonight" post on market day.
+
+The more we all share, the bigger the crowd. Thank you for helping spread the word!
+
+${signoff}`,
+    },
+    {
       id: "pre-event",
       name: "Everything you need to know (pre-event)",
       subject: `Everything you need to know — ${site.name} ${year}`,

@@ -122,7 +122,8 @@ export function DecisionControls({
 
   return (
     <div>
-      <div className="flex gap-2">
+      {/* Two by two so all four fit the sidebar card at any width. */}
+      <div className="grid grid-cols-2 gap-2">
         {STATUS_OPTS.map(([s, label, color]) => {
           const active = cur === s;
           return (
@@ -132,7 +133,7 @@ export function DecisionControls({
               onClick={() => setConfirmTo(s !== cur ? s : UNDECIDED)}
               aria-pressed={active}
               title={active ? "Click again to clear this decision" : undefined}
-              className="h-9 rounded-lg border-2 px-3 font-display text-sm font-bold transition-all disabled:opacity-60"
+              className="h-9 w-full rounded-lg border-2 px-3 font-display text-sm font-bold transition-all disabled:opacity-60"
               style={active ? { backgroundColor: color, borderColor: color, color: "#fff" } : { borderColor: "rgba(23,22,27,0.15)" }}
             >
               {label}
@@ -161,6 +162,12 @@ export function DecisionControls({
             <p className="mt-1 text-xs text-ink-soft">
               For applicants who don&rsquo;t meet our terms. Rejected applicants are left out of
               waitlist emails.
+            </p>
+          )}
+          {confirmTo === "canceled" && (
+            <p className="mt-1 text-xs text-ink-soft">
+              For an accepted artist who can&rsquo;t attend. Removes them from artist emails,
+              reminders, and booth counts.
             </p>
           )}
           {confirmTo === "accepted" && (

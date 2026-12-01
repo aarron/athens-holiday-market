@@ -11,27 +11,12 @@ import { sendDecision } from "@/lib/admin-actions";
  */
 export function AcceptanceEmailButton({
   applicationId,
-  sentAt,
 }: {
   applicationId: number;
-  sentAt: string | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
-
-  if (sentAt) {
-    return (
-      <p className="text-sm text-ink-soft">
-        Acceptance email sent{" "}
-        {new Date(sentAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          timeZone: "America/New_York",
-        })}
-      </p>
-    );
-  }
 
   return (
     <div>

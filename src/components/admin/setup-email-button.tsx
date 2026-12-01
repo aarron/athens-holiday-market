@@ -6,31 +6,16 @@ import { sendSetupEmail } from "@/lib/admin-actions";
 
 /**
  * Sends one accepted artist the setup-details email — for artists added after
- * the scheduled Nov 15 send went out. Shows when it was last sent to them.
+ * the scheduled Nov 15 send went out. Once sent, it shows in Emails instead.
  */
 export function SetupEmailButton({
   applicationId,
-  sentAt,
 }: {
   applicationId: number;
-  sentAt: string | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
-
-  if (sentAt) {
-    return (
-      <p className="text-sm text-ink-soft">
-        Setup details email sent{" "}
-        {new Date(sentAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          timeZone: "America/New_York",
-        })}
-      </p>
-    );
-  }
 
   return (
     <div>

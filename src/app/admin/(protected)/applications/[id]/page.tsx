@@ -81,6 +81,12 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
     getAdjacentApplications(appId),
     setupEmailSentAt(app),
   ]);
+  // Email history, plus the setup-details email (tracked outside Resend broadcasts).
+  const emails = setupSentAt
+    ? [...comms, { label: "Setup details email", sentAt: setupSentAt, status: "sent", statusAt: null }].sort(
+        (a, b) => (b.sentAt?.getTime() ?? 0) - (a.sentAt?.getTime() ?? 0),
+      )
+    : comms;
 
   const meEmail = me?.email?.toLowerCase();
   const myVote = app.votes.find((v) => v.user.email.toLowerCase() === meEmail)?.value;
@@ -322,79 +328,69 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">Booth fee</h2>
                 <BoothFeeBadge paid={app.boothFeePaid} status={app.status} waived={isNonprofitCategory(app.mediumCategory)} />
               </div>
-              {app.status === "accepted" && (
-                <div className="mb-4 space-y-2">
-                  <AcceptanceEmailButton
-                    applicationId={app.id}
-                    sentAt={app.decisionSentAt ? new Date(app.decisionSentAt).toISOString() : null}
-                  />
-                  <SetupEmailButton
-                    applicationId={app.id}
-                    sentAt={setupSentAt ? setupSentAt.toISOString() : null}
-                  />
-                </div>
-              )}
               <NonprofitToggle applicationId={app.id} on={isNonprofitCategory(app.mediumCategory)} />
               {isNonprofitCategory(app.mediumCategory) ? (
-                <p className="mt-4 rounded-lg bg-sky-soft px-3 py-2.5 text-sm text-sky-deep">
+                <p className="mt-3 text-sm text-ink-soft">
                   Non-profit booths are free. No invoice or payment reminders will be sent.
                 </p>
               ) : (
-              <>
-              <div className="mt-4">
-              <BoothFeePaidToggle applicationId={app.id} status={app.status} paid={app.boothFeePaid} />
-              </div>
-              <div className="mt-5 border-t border-ink/10 pt-5">
-                <BoothFeeInvoice
-                  applicationId={app.id}
-                  status={app.status}
-                  paid={app.boothFeePaid}
-                  invoiceId={app.paypalInvoiceId}
-                  invoiceUrl={app.paypalInvoiceUrl}
-                  invoicedAt={app.boothFeeInvoicedAt ? new Date(app.boothFeeInvoicedAt).toISOString() : null}
-                  configured={paypalConfigured()}
-                />
-              </div>
-              </>
+                <>
+                  <div className="mt-4">
+                    <BoothFeePaidToggle applicationId={app.id} status={app.status} paid={app.boothFeePaid} />
+                  </div>
+                  <div className="mt-5">
+                    <BoothFeeInvoice
+                      applicationId={app.id}
+                      status={app.status}
+                      paid={app.boothFeePaid}
+                      invoiceId={app.paypalInvoiceId}
+                      invoiceUrl={app.paypalInvoiceUrl}
+                      invoicedAt={app.boothFeeInvoicedAt ? new Date(app.boothFeeInvoicedAt).toISOString() : null}
+                      configured={paypalConfigured()}
+                    />
+                  </div>
+                </>
               )}
-            </Card>
-          )}
 
-          {isAdmin && (
-            <Card title="Email history">
-              {comms.length === 0 ? (
-                <p className="mt-2 text-sm text-ink-soft">
-                  No emails sent yet. Decisions and broadcasts go out from{" "}
-                  <Link href="/admin/broadcasts" className="font-semibold link">
-                    Email
-                  </Link>
-                  .
-                </p>
-              ) : (
-                <ul className="mt-3 space-y-3">
-                  {comms.map((c, i) => (
-                    <li key={i} className="border-l-2 border-ink/10 pl-3 text-sm">
-                      <div className="font-semibold leading-snug">{c.label}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-soft">
-                        <span>Sent {c.sentAt ? new Date(c.sentAt).toLocaleDateString() : "—"}</span>
-                        <span aria-hidden>·</span>
-                        <span
-                          className="font-bold capitalize"
-                          style={{ color: RECEIPT_COLOR[c.status] ?? "var(--color-ink)" }}
-                        >
-                          {c.status}
-                        </span>
-                        {c.statusAt && c.status !== "sent" && (
-                          <span>{new Date(c.statusAt).toLocaleDateString()}</span>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-3 border-t border-ink/5 pt-2 text-[0.7rem] text-ink-soft/70">
-                Delivery status from Resend — confirm important emails were received &amp; opened.
-              </p>
+              <div className="mt-5 border-t border-ink/10 pt-5">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">Emails</h2>
+                {app.status === "accepted" && (!app.decisionSentAt || !setupSentAt) && (
+                  <div className="mt-3 space-y-2">
+                    {!app.decisionSentAt && <AcceptanceEmailButton applicationId={app.id} />}
+                    {!setupSentAt && <SetupEmailButton applicationId={app.id} />}
+                  </div>
+                )}
+                {emails.length === 0 ? (
+                  <p className="mt-2 text-sm text-ink-soft">
+                    None yet. Decisions and broadcasts go out from{" "}
+                    <Link href="/admin/broadcasts" className="font-semibold link">
+                      Email &amp; Text
+                    </Link>
+                    .
+                  </p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-ink/10">
+                    {emails.map((c, i) => (
+                      <li key={i} className="py-2.5 text-sm">
+                        <div className="font-semibold leading-snug">{c.label}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-soft">
+                          <span>{c.sentAt ? new Date(c.sentAt).toLocaleDateString() : "—"}</span>
+                          <span aria-hidden>·</span>
+                          <span
+                            className="font-bold capitalize"
+                            style={{ color: RECEIPT_COLOR[c.status] ?? "var(--color-ink)" }}
+                          >
+                            {c.status}
+                          </span>
+                          {c.statusAt && c.status !== "sent" && (
+                            <span>{new Date(c.statusAt).toLocaleDateString()}</span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </Card>
           )}
 

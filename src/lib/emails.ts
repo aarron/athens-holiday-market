@@ -473,7 +473,7 @@ function ctaButton(href: string, label: string) {
  * so an accepted artist always gets the same prominent next step — log in and
  * build their page — no matter which path notified them.
  */
-export function artistPageCtaBlock(to: string, opts: { nonprofit?: boolean } = {}) {
+export function artistPageCtaBlock(to: string, opts: { nonprofit?: boolean; fresh?: boolean } = {}) {
   // Non-profits have a page too, but it's about the organization, and many
   // (added directly, not via the application) have no photos or words yet.
   if (opts.nonprofit) {
@@ -488,7 +488,7 @@ export function artistPageCtaBlock(to: string, opts: { nonprofit?: boolean } = {
   }
   return `<div style="margin:16px 0 0;padding:16px 18px;background:#f1f7ec;border-radius:10px">
     <p style="margin:0 0 10px;line-height:1.6"><strong>Next step — build your artist page.</strong>
-    We've started it for you with your application photos and words. Log in with this email address
+    ${opts.fresh ? "" : "We've started it for you with your application photos and words. "}Log in with this email address
     (<strong>${escapeHtml(to)}</strong>), review it, add or swap photos, and submit it for us to publish.</p>
     ${ctaButton(`${site.url}/artist/login`, "Build your artist page →")}
     <p style="margin:0;font-size:13px;color:#6b6b6b;line-height:1.6">The button emails you a one-time login link — no password needed.</p>
@@ -496,14 +496,23 @@ export function artistPageCtaBlock(to: string, opts: { nonprofit?: boolean } = {
 }
 
 /** Send an applicant their decision. Best-effort. */
-export async function sendDecisionEmail(to: string, name: string, decision: Decision) {
+/**
+ * `fresh`: an artist added directly (no application), whose page starts empty —
+ * drops the "we've started it with your application photos" line.
+ */
+export async function sendDecisionEmail(
+  to: string,
+  name: string,
+  decision: Decision,
+  opts: { fresh?: boolean } = {},
+) {
   if (!resend) {
     console.warn("[emails] RESEND not configured; skipping decision email");
     return { skipped: true as const };
   }
   const c = DECISION_COPY[decision];
   // Accepted artists get a clear next step: build their public page.
-  const buildPage = decision === "accepted" ? artistPageCtaBlock(to) : "";
+  const buildPage = decision === "accepted" ? artistPageCtaBlock(to, { fresh: opts.fresh }) : "";
   const inner = `
     <h1 style="margin:0 0 12px;font-size:24px">${c.heading}</h1>
     <p style="margin:0 0 14px;line-height:1.6">Hi ${escapeHtml(name)},</p>

@@ -110,7 +110,9 @@ export async function sendDecision(applicationId: number) {
   if (!["accepted", "waitlisted", "rejected"].includes(app.status)) {
     return { error: "Set a decision (accept / waitlist / reject) before emailing." };
   }
-  const res = await sendDecisionEmail(app.email, app.name, app.status as "accepted" | "waitlisted" | "rejected");
+  const res = await sendDecisionEmail(app.email, app.name, app.status as "accepted" | "waitlisted" | "rejected", {
+    fresh: app.directAdd,
+  });
   if (res && "ok" in res && res.ok) {
     await logAdminEvent({
       action: "decision.send",

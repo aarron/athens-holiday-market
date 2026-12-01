@@ -25,6 +25,7 @@ import {
 } from "@/components/admin/controls";
 import { PhotoGallery } from "@/components/admin/photo-gallery";
 import { BoothFeeInvoice } from "@/components/admin/booth-fee-invoice";
+import { AcceptanceEmailButton } from "@/components/admin/acceptance-email-button";
 import { NonprofitToggle } from "@/components/admin/nonprofit-toggle";
 import { isNonprofitCategory } from "@/lib/nonprofit";
 import { Card } from "@/components/ui/card";
@@ -318,6 +319,14 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">Booth fee</h2>
                 <BoothFeeBadge paid={app.boothFeePaid} status={app.status} waived={isNonprofitCategory(app.mediumCategory)} />
               </div>
+              {app.status === "accepted" && (
+                <div className="mb-4">
+                  <AcceptanceEmailButton
+                    applicationId={app.id}
+                    sentAt={app.decisionSentAt ? new Date(app.decisionSentAt).toISOString() : null}
+                  />
+                </div>
+              )}
               <NonprofitToggle applicationId={app.id} on={isNonprofitCategory(app.mediumCategory)} />
               {isNonprofitCategory(app.mediumCategory) ? (
                 <p className="mt-4 rounded-lg bg-sky-soft px-3 py-2.5 text-sm text-sky-deep">

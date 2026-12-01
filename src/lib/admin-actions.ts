@@ -113,15 +113,21 @@ export async function sendDecision(applicationId: number) {
   const res = await sendDecisionEmail(app.email, app.name, app.status as "accepted" | "waitlisted" | "rejected", {
     fresh: app.directAdd,
   });
-  if (res && "ok" in res && res.ok) {
-    await logAdminEvent({
-      action: "decision.send",
-      targetType: "application",
-      targetId: applicationId,
-      summary: `Emailed ${app.status} decision to ${app.name}`,
-    });
-  }
-  return res;
+  if (!emailSent(res)) return { error: "The email didn't send — try again." };
+  // Stamp it like the batch send does, so the button shows it went out and the
+  // share-kit email's 7-day timer starts.
+  await db
+    .update(applications)
+    .set({ decisionSentAt: sql`now()`, updatedAt: sql`now()` })
+    .where(eq(applications.id, applicationId));
+  await logAdminEvent({
+    action: "decision.send",
+    targetType: "application",
+    targetId: applicationId,
+    summary: `Emailed ${app.status} decision to ${app.name}`,
+  });
+  revalidatePath(`/admin/applications/${applicationId}`);
+  return { sent: true as const };
 }
 
 /** Create (or re-publish) a public artist profile from an accepted application. */

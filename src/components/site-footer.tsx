@@ -94,6 +94,9 @@ export function SiteFooter() {
               <MailIcon size={16} aria-hidden />
               {site.contactEmail}
             </a>
+            <Link href="/code-of-conduct" className="link-invert">
+              Code of Conduct
+            </Link>
             <Link href="/privacy" className="link-invert">
               Privacy Policy
             </Link>

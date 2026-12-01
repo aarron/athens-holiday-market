@@ -53,6 +53,7 @@ const schema = z.object({
   shareBooth: z.enum(["yes", "no"]),
   shareBoothWith: z.string().optional(),
   smsConsent: z.boolean().optional(),
+  conductAgreed: z.literal(true, { error: "Please agree to the Code of Conduct to continue." }),
 });
 type Values = z.infer<typeof schema>;
 
@@ -74,6 +75,7 @@ export type ApplicationFormPayload = {
   shareBooth: boolean;
   shareBoothWith?: string;
   smsConsent?: boolean;
+  conductAgreed: true;
   socials: { instagram?: string; facebook?: string; tiktok?: string };
   photoUrls: string[];
 };
@@ -568,6 +570,33 @@ export function ApplicationForm({
           <input id="shareBoothWith" className={`mt-1.5 ${field}`} {...register("shareBoothWith")} />
         </div>
       )}
+
+      <div>
+        <label className="flex items-start gap-3 rounded-lg border-2 border-ink/15 bg-white p-4">
+          <input
+            type="checkbox"
+            aria-required="true"
+            aria-invalid={!!errors.conductAgreed}
+            aria-describedby={errors.conductAgreed ? "conduct-error" : undefined}
+            {...register("conductAgreed")}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-fern-deep"
+          />
+          <span className="text-sm text-ink-soft">
+            <span className="font-semibold text-ink">
+              I agree to the{" "}
+              <a href="/code-of-conduct" target="_blank" rel="noreferrer" className="link">
+                {site.name} Code of Conduct
+              </a>
+            </span>{" "}
+            <span className="text-poppy-deep">*</span> — for me and anyone working my booth. I
+            understand that breaking it can mean being asked to leave the market and not being
+            invited back, and that booth fees are not refunded.
+          </span>
+        </label>
+        {errors.conductAgreed && (
+          <p id="conduct-error" role="alert" className={errCls}>{errors.conductAgreed.message}</p>
+        )}
+      </div>
 
       {serverError && (
         <p role="alert" className="rounded-lg bg-poppy/10 px-4 py-3 text-sm font-medium text-poppy-deep">{serverError}</p>

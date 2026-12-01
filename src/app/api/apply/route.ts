@@ -58,6 +58,7 @@ const schema = z.object({
   shareBooth: z.boolean(),
   shareBoothWith: z.string().trim().max(200).optional().default(""),
   smsConsent: z.boolean().optional().default(false),
+  conductAgreed: z.literal(true),
   photoUrls: z.array(z.string().url()).min(site.applications.minPhotos).max(site.applications.maxPhotos),
 });
 
@@ -123,6 +124,7 @@ export async function POST(req: Request) {
       email: d.email.toLowerCase(),
       phone: d.phone,
       smsConsent: d.smsConsent,
+      conductAgreedAt: new Date(),
       website: d.website || null,
       socials: Object.fromEntries(Object.entries(d.socials).filter(([, v]) => v && v.trim())),
       medium: d.medium,

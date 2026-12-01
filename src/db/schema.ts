@@ -103,6 +103,9 @@ export const applications = pgTable(
     phone: text("phone"),
     // Explicit consent to receive event-day SMS (captured on the application form).
     smsConsent: boolean("sms_consent").notNull().default(false),
+    // When they agreed to the Code of Conduct (/code-of-conduct). Required to
+    // apply or to finish an invited profile; null for older applications.
+    conductAgreedAt: timestamp("conduct_agreed_at", { withTimezone: true }),
     website: text("website"),
     medium: text("medium").notNull(),
     // Normalized canonical category (see lib/mediums.ts) for blend analysis.

@@ -1,0 +1,1 @@
+ALTER TABLE "applications" ADD COLUMN "conduct_agreed_at" timestamp with time zone;

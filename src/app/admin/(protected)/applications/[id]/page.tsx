@@ -215,6 +215,11 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               <DetailRow label="Share a booth?">
                 {app.shareBooth ? `Yes${app.shareBoothWith ? ` — ${app.shareBoothWith}` : ""}` : "No"}
               </DetailRow>
+              <DetailRow label="Code of Conduct">
+                {app.conductAgreedAt
+                  ? `Agreed ${app.conductAgreedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}`
+                  : "Not on record (applied before it was required)"}
+              </DetailRow>
               {socialLinks.length > 0 && (
                 <DetailRow label="Socials">
                   <div className="flex flex-wrap gap-2">

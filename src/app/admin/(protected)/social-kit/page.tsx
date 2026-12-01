@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireStaff } from "@/lib/admin-auth";
 import { site } from "@/lib/site";
 import {
+  DownloadAll,
   SpotlightDownloader,
   type SpotlightArtist,
 } from "@/components/admin/spotlight-downloader";
@@ -24,17 +25,25 @@ export default async function SocialKitPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">Social kit</h1>
-        <p className="mt-1.5 max-w-2xl text-ink-soft">
-          Ready-to-post spotlight images for every accepted artist — sized for Instagram and
-          Facebook <strong>feed</strong> and <strong>stories</strong>. Aim to post one artist each
-          week leading up to the market. Tag {site.social.instagram} so posts are easy to reshare.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">Social kit</h1>
+          <p className="mt-1.5 max-w-xl text-ink-soft">
+            Feed and story images for all {list.length} accepted artists. Post one artist a week
+            and tag {site.social.instagram}.
+          </p>
+        </div>
+        <div className="shrink-0">
+          <DownloadAll artists={list} />
+        </div>
       </div>
 
       {user.role === "admin" && (
-        <div className="rounded-xl bg-cream-soft p-4">
+        <div className="flex flex-col gap-3 rounded-xl bg-cream-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-sm font-bold">Posting team zip</h2>
+            <p className="text-sm text-ink-soft">Rebuild after changes, then email the team the link.</p>
+          </div>
           <SpotlightKitActions />
         </div>
       )}

@@ -75,7 +75,7 @@ function SpotlightCard({ artist }: { artist: SpotlightArtist }) {
  * as the per-card buttons) and saves them as one zip, so it always matches
  * what's on this page.
  */
-function DownloadAll({ artists }: { artists: SpotlightArtist[] }) {
+export function DownloadAll({ artists }: { artists: SpotlightArtist[] }) {
   const total = artists.length * 2;
   const [done, setDone] = useState<number | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
@@ -111,20 +111,17 @@ function DownloadAll({ artists }: { artists: SpotlightArtist[] }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="sm:text-right">
       <button
         type="button"
         onClick={downloadAll}
-        disabled={done !== null}
-        className="rounded-lg bg-fern-deep px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-70"
+        disabled={done !== null || total === 0}
+        className="min-w-[13.5rem] rounded-lg bg-fern-deep px-4 py-2.5 text-sm font-bold text-white tabular-nums hover:opacity-90 disabled:opacity-70"
       >
         {done !== null ? `Making images… ${done} of ${total}` : `Download all images (${total})`}
       </button>
-      <span className="text-sm text-ink-soft">
-        Feed and story images for all {artists.length} artists, in one zip.
-      </span>
       {failed.length > 0 && (
-        <p role="alert" className="w-full text-sm font-medium text-poppy-deep">
+        <p role="alert" className="mt-2 max-w-xs text-sm font-medium text-poppy-deep">
           Couldn&apos;t make images for {failed.join(", ")}. The rest are in the zip; try those from
           their cards.
         </p>
@@ -142,13 +139,10 @@ export function SpotlightDownloader({ artists }: { artists: SpotlightArtist[] })
     );
   }
   return (
-    <div className="space-y-4">
-      <DownloadAll artists={artists} />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {artists.map((a) => (
-          <SpotlightCard key={a.slug} artist={a} />
-        ))}
-      </div>
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {artists.map((a) => (
+        <SpotlightCard key={a.slug} artist={a} />
+      ))}
     </div>
   );
 }

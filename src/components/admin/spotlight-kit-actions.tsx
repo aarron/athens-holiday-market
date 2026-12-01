@@ -17,8 +17,8 @@ export function SpotlightKitActions() {
   const [zipUrl, setZipUrl] = useState<string | null>(null);
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-2 sm:text-right">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         {!armed ? (
           <Button variant="secondary" size="sm" onClick={() => { setArmed(true); setMsg(""); }}>
             Email the posting team
@@ -74,7 +74,7 @@ export function SpotlightKitActions() {
             })
           }
         >
-          Rebuild images
+          Rebuild zip
         </Button>
 
         {zipUrl && (

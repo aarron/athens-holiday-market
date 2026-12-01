@@ -10,11 +10,7 @@ import {
 } from "@napi-rs/canvas";
 import { zipSync } from "fflate";
 import { put } from "@vercel/blob";
-import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
-import { applications, applicationPhotos } from "@/db/schema";
-import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
-import { isNonprofitCategory } from "@/lib/nonprofit";
+import { spotlightArtists } from "@/lib/spotlight-artists";
 import { site } from "@/lib/site";
 
 /**
@@ -212,10 +208,6 @@ async function drawCard(
   return canvas.encode("jpeg", 92);
 }
 
-function slugify(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
-
 /** Run async tasks with a bounded concurrency (keeps memory + sockets in check). */
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
@@ -237,48 +229,20 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
  * (before artists build their own pages).
  */
 export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Array; count: number }> {
-  const apps = await db
-    .select({
-      id: applications.id,
-      name: applications.name,
-      businessName: applications.businessName,
-      medium: applications.medium,
-      category: applications.mediumCategory,
-    })
-    .from(applications)
-    .where(and(eq(applications.cycleId, cycleId), eq(applications.status, "accepted")));
-
-  const ids = apps.map((a) => a.id);
-  const photoRows = ids.length
-    ? await db
-        .select({
-          applicationId: applicationPhotos.applicationId,
-          url: applicationPhotos.url,
-          position: applicationPhotos.position,
-        })
-        .from(applicationPhotos)
-        .where(inArray(applicationPhotos.applicationId, ids))
-        .orderBy(asc(applicationPhotos.position))
-    : [];
-  const firstPhoto = new Map<number, string>();
-  for (const p of photoRows) if (!firstPhoto.has(p.applicationId)) firstPhoto.set(p.applicationId, p.url);
-
+  const list = await spotlightArtists(cycleId);
   const files: Record<string, Uint8Array> = {};
-  await mapPool(apps, 4, async (a) => {
-    const photo = await loadPhoto(socialPhotoUrl(a.id, firstPhoto.get(a.id) ?? null));
-    // A non-profit's card carries its organization's name, not its contact's.
-    const name = (isNonprofitCategory(a.category) && a.businessName) || a.name;
-    const base = `${slugify(name) || `artist-${a.id}`}-${a.id}`;
+  await mapPool(list, 4, async (a) => {
+    const photo = await loadPhoto(a.photoUrl);
     const [feed, story] = await Promise.all([
-      drawCard("square", photo, name, socialLabel(a.id, a.medium ?? "")),
-      drawCard("story", photo, name, socialLabel(a.id, a.medium ?? "")),
+      drawCard("square", photo, a.name, a.medium),
+      drawCard("story", photo, a.name, a.medium),
     ]);
-    files[`${base}-feed.jpg`] = new Uint8Array(feed);
-    files[`${base}-story.jpg`] = new Uint8Array(story);
+    files[`${a.slug}-feed.jpg`] = new Uint8Array(feed);
+    files[`${a.slug}-story.jpg`] = new Uint8Array(story);
   });
 
   const zip = zipSync(files, { level: 0 });
-  return { zip, count: apps.length };
+  return { zip, count: list.length };
 }
 
 /**

@@ -133,7 +133,7 @@ export function ArtistEditor({
       <Card
         title={nonprofit ? "Photos" : "Photos of your work"}
         titleSize="lg"
-        hint={`Up to ${MAX_PHOTOS}. Drag & drop or click to add. These appear on your public page.`}
+        hint={`Up to ${MAX_PHOTOS}. Drag & drop or click to add. Your cover photo is the big one at the top of your page, in the artists list, and on your share images — pick your best.`}
         bodyClassName="space-y-3"
       >
         <div
@@ -155,9 +155,26 @@ export function ArtistEditor({
         >
           <div className="grid grid-cols-3 gap-3">
             {photos.map((url, i) => (
-              <div key={url} className="group relative overflow-hidden rounded-lg bg-cream">
+              <div
+                key={url}
+                className={`group relative overflow-hidden rounded-lg bg-cream ${i === 0 ? "ring-2 ring-fern-deep ring-offset-2" : ""}`}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="aspect-square w-full object-cover" />
+                {i === 0 ? (
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-fern-deep px-2 py-0.5 text-xs font-bold text-white">
+                    Cover
+                  </span>
+                ) : (
+                  // Moves this photo to the front; the first photo is the cover.
+                  <button
+                    onClick={() => setPhotos((p) => [url, ...p.filter((u) => u !== url)])}
+                    aria-label={`Make photo ${i + 1} your cover photo`}
+                    className="absolute bottom-1.5 left-1.5 rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-ink shadow hover:bg-white"
+                  >
+                    Make cover
+                  </button>
+                )}
                 <button
                   onClick={() => setPhotos((p) => p.filter((_, idx) => idx !== i))}
                   aria-label={`Remove photo ${i + 1}`}

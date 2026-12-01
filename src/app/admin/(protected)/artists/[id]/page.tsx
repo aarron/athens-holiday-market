@@ -63,9 +63,16 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
                 Photos
               </h2>
               <div className="mt-3 grid grid-cols-3 gap-3">
-                {pc.photoUrls.map((url) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={url} src={url} alt="" className="aspect-square w-full rounded-lg object-cover" />
+                {pc.photoUrls.map((url, i) => (
+                  <div key={url} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="aspect-square w-full rounded-lg object-cover" />
+                    {i === 0 && (
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-fern-deep px-2 py-0.5 text-xs font-bold text-white">
+                        Cover
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>

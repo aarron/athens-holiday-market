@@ -35,8 +35,9 @@ export default function CodeOfConductPage() {
           <p className={P}>
             Be courteous and professional with shoppers, other artists, volunteers, organizers, and
             especially the staff of {site.host.name}. Their staff are working during the market, and
-            their space is their business. Follow their directions about the building, the courtyard,
-            restrooms, parking, and power, and thank them. We are only here because they host us.
+            their space is their business. Follow their directions and rules regarding the use of their
+            building, courtyard, restrooms, parking, and electricity. It&apos;s always a good idea to
+            express gratitude for the use of their space. We are only here because they host us.
           </p>
         </section>
 

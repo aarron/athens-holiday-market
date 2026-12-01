@@ -9,7 +9,7 @@ import {
   type SpotlightArtist,
 } from "@/components/admin/spotlight-downloader";
 import { SpotlightKitActions } from "@/components/admin/spotlight-kit-actions";
-import { socialPhotoUrl } from "@/lib/social-photos";
+import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
 
 export const metadata: Metadata = { title: "Social kit" };
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default async function SocialKitPage() {
 
   const list: SpotlightArtist[] = rows.map((a) => ({
     name: a.name,
-    medium: a.medium ?? "",
+    medium: socialLabel(a.applicationId, a.medium ?? ""),
     slug: a.slug,
     photoUrl: socialPhotoUrl(a.applicationId, a.photos[0]?.url ?? null),
   }));

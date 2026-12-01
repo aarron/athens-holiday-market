@@ -62,7 +62,32 @@ export async function setStatus(applicationId: number, status: Status) {
     targetId: applicationId,
     summary: `${prev?.name ?? `Application #${applicationId}`}: ${prev?.status ?? "?"} → ${status}`,
   });
+  if (status === "canceled") await takeDownCanceledArtistPage(applicationId);
   return { ok: true as const };
+}
+
+/**
+ * A canceled artist isn't coming, so their public page comes down too (kept,
+ * just unpublished, so it can go back up). An artist's page can still be
+ * linked to an earlier year's application, so match any of their
+ * applications by email.
+ */
+async function takeDownCanceledArtistPage(applicationId: number) {
+  const app = await db.query.applications.findFirst({
+    where: eq(applications.id, applicationId),
+    columns: { email: true },
+  });
+  if (!app?.email) return;
+  const theirApps = await db
+    .select({ id: applications.id })
+    .from(applications)
+    .where(eq(sql`lower(${applications.email})`, app.email.toLowerCase()));
+  if (!theirApps.length) return;
+  const pages = await db
+    .select({ id: artists.id })
+    .from(artists)
+    .where(and(eq(artists.published, true), inArray(artists.applicationId, theirApps.map((a) => a.id))));
+  for (const p of pages) await unpublishArtistById(p.id);
 }
 
 /** Toggle whether the booth fee has been paid (admin only). */

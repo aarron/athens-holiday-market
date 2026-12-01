@@ -22,3 +22,16 @@ const SOCIAL_PHOTO_OVERRIDES: Record<number, string> = {
 export function socialPhotoUrl(applicationId: number | null | undefined, fallback: string | null): string | null {
   return (applicationId != null && SOCIAL_PHOTO_OVERRIDES[applicationId]) || fallback;
 }
+
+/**
+ * A shorter label for the card's eyebrow line where the artist's own medium
+ * text runs too long to fit, by application id.
+ */
+const SOCIAL_LABEL_OVERRIDES: Record<number, string> = {
+  986: "Soft Sculpture, Painted Wood & Stoneware", // Cricket Bancroft
+  976: "Paintings, Ornaments & Nativities", // Heidi Hensley
+};
+
+export function socialLabel(applicationId: number | null | undefined, fallback: string): string {
+  return (applicationId != null && SOCIAL_LABEL_OVERRIDES[applicationId]) || fallback;
+}

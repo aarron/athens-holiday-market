@@ -72,6 +72,42 @@ function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return t + "…";
 }
 
+/**
+ * White rounded chip with the market logo, `chipW` wide, at `x`. `y` is the
+ * chip's top edge, or its bottom edge when `fromBottom` (the height depends on
+ * the logo's aspect). The logo is optional: skipped if it fails to load.
+ */
+async function drawLogoChip(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  chipW: number,
+  { shadow = false, fromBottom = false } = {},
+) {
+  let logo: HTMLImageElement;
+  try {
+    logo = await loadLogo();
+  } catch {
+    return;
+  }
+  const inset = Math.round(chipW * 0.07);
+  const logoW = chipW - inset * 2;
+  const logoH = logoW * (logo.height / logo.width);
+  const chipH = logoH + inset * 2;
+  if (fromBottom) y -= chipH;
+  ctx.save();
+  if (shadow) {
+    ctx.shadowColor = "rgba(0,0,0,0.3)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+  }
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, x, y, chipW, chipH, 14);
+  ctx.fill();
+  ctx.restore();
+  ctx.drawImage(logo, x + inset, y + inset, logoW, logoH);
+}
+
 export async function makeShareCard(
   kind: ShareCardKind,
   photoUrl: string | null,
@@ -99,28 +135,9 @@ export async function makeShareCard(
     }
   }
 
-  // Small logo badge, top-left over the photo — snug white surround so it
-  // brands the image without covering the art.
-  try {
-    const logo = await loadLogo();
-    const chipW = Math.round(w * 0.2);
-    const inset = Math.round(chipW * 0.07);
-    const logoW = chipW - inset * 2;
-    const logoH = logoW * (logo.height / logo.width);
-    const chipH = logoH + inset * 2;
-    const m = 32;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.3)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
-    ctx.fillStyle = "#ffffff";
-    roundRect(ctx, m, m, chipW, chipH, 14);
-    ctx.fill();
-    ctx.restore();
-    ctx.drawImage(logo, m + inset, m + inset, logoW, logoH);
-  } catch {
-    /* logo optional — skip if it fails to load */
-  }
+  // Logo badge. Feed: small, top-left over the photo. Story: drawn later,
+  // in the dark band's empty lower area (see the end of this function).
+  if (kind === "square") await drawLogoChip(ctx, 32, 32, Math.round(w * 0.2), { shadow: true });
 
   // Soft gradient so the photo dissolves into the band instead of a hard edge.
   const scrimH = Math.round(h * 0.14);
@@ -171,6 +188,9 @@ export async function makeShareCard(
     y,
   );
   setSpacing(ctx, "0px");
+
+  // Story: a larger logo at the foot of the band, aligned with the text.
+  if (kind === "story") await drawLogoChip(ctx, 72, h - 96, Math.round(w * 0.3), { fromBottom: true });
 
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("export failed"))), "image/jpeg", 0.92),

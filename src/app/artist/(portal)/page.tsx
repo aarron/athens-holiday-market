@@ -10,7 +10,7 @@ import { ArtistEditor } from "@/components/artist/artist-editor";
 import { SharePanel } from "@/components/artist/share-panel";
 import { ExternalIcon } from "@/components/icons";
 import { EventDayEssentials } from "@/components/artist/event-day-essentials";
-import { socialPhotoUrl } from "@/lib/social-photos";
+import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
 
 export const metadata: Metadata = { title: "Your page", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -94,7 +94,7 @@ export default async function ArtistPortalPage() {
         <div id="share" className="scroll-mt-20">
           <SharePanel
             name={artist.name}
-            medium={artist.medium ?? ""}
+            medium={socialLabel(artist.applicationId, artist.medium ?? "")}
             slug={artist.slug}
             photoUrl={heroPhoto}
             published={artist.published}

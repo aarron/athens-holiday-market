@@ -166,8 +166,8 @@ export function DecisionControls({
           )}
           {confirmTo === "canceled" && (
             <p className="mt-1 text-xs text-ink-soft">
-              For an accepted artist who can&rsquo;t attend. Removes them from artist emails,
-              reminders, and booth counts.
+              For an accepted artist who can&rsquo;t attend. Takes down their artist page and
+              removes them from artist emails, reminders, and booth counts.
             </p>
           )}
           {confirmTo === "accepted" && (

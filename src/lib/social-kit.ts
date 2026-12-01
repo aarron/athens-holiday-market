@@ -13,7 +13,7 @@ import { put } from "@vercel/blob";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { applications, applicationPhotos } from "@/db/schema";
-import { socialPhotoUrl } from "@/lib/social-photos";
+import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
 import { isNonprofitCategory } from "@/lib/nonprofit";
 import { site } from "@/lib/site";
 
@@ -104,6 +104,38 @@ function ellipsize(ctx: SKRSContext2D, text: string, maxWidth: number) {
   return t + "…";
 }
 
+/**
+ * White rounded chip with the market logo, `chipW` wide, at `x`. `y` is the
+ * chip's top edge, or its bottom edge when `fromBottom` (the height depends on
+ * the logo's aspect, known only once it's loaded).
+ */
+async function drawLogoChip(
+  ctx: SKRSContext2D,
+  x: number,
+  y: number,
+  chipW: number,
+  { shadow = false, fromBottom = false } = {},
+) {
+  const logo = await loadLogo();
+  if (!logo) return;
+  const inset = Math.round(chipW * 0.07);
+  const logoW = chipW - inset * 2;
+  const logoH = logoW * (logo.height / logo.width);
+  const chipH = logoH + inset * 2;
+  if (fromBottom) y -= chipH;
+  ctx.save();
+  if (shadow) {
+    ctx.shadowColor = "rgba(0,0,0,0.3)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+  }
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, x, y, chipW, chipH, 14);
+  ctx.fill();
+  ctx.restore();
+  ctx.drawImage(logo, x + inset, y + inset, logoW, logoH);
+}
+
 /** Draw one branded spotlight card and encode it to a JPEG buffer. */
 async function drawCard(
   kind: ShareCardKind,
@@ -128,25 +160,9 @@ async function drawCard(
     ctx.fillRect(0, 0, w, photoH);
   }
 
-  // Small logo badge, top-left over the photo.
-  const logo = await loadLogo();
-  if (logo) {
-    const chipW = Math.round(w * 0.2);
-    const inset = Math.round(chipW * 0.07);
-    const logoW = chipW - inset * 2;
-    const logoH = logoW * (logo.height / logo.width);
-    const chipH = logoH + inset * 2;
-    const m = 32;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.3)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
-    ctx.fillStyle = "#ffffff";
-    roundRect(ctx, m, m, chipW, chipH, 14);
-    ctx.fill();
-    ctx.restore();
-    ctx.drawImage(logo, m + inset, m + inset, logoW, logoH);
-  }
+  // Logo badge. Feed: small, top-left over the photo. Story: drawn later,
+  // in the dark band's empty lower area (see the end of this function).
+  if (kind === "square") await drawLogoChip(ctx, 32, 32, Math.round(w * 0.2), { shadow: true });
 
   // Soft gradient so the photo dissolves into the band instead of a hard edge.
   const scrimH = Math.round(h * 0.14);
@@ -196,6 +212,9 @@ async function drawCard(
     y,
   );
   setSpacing(ctx, "0px");
+
+  // Story: a larger logo at the foot of the band, aligned with the text.
+  if (kind === "story") await drawLogoChip(ctx, 72, h - 96, Math.round(w * 0.3), { fromBottom: true });
 
   return canvas.encode("jpeg", 92);
 }
@@ -258,8 +277,8 @@ export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Ar
     const name = (isNonprofitCategory(a.category) && a.businessName) || a.name;
     const base = `${slugify(name) || `artist-${a.id}`}-${a.id}`;
     const [feed, story] = await Promise.all([
-      drawCard("square", photo, name, a.medium ?? ""),
-      drawCard("story", photo, name, a.medium ?? ""),
+      drawCard("square", photo, name, socialLabel(a.id, a.medium ?? "")),
+      drawCard("story", photo, name, socialLabel(a.id, a.medium ?? "")),
     ]);
     files[`${base}-feed.jpg`] = new Uint8Array(feed);
     files[`${base}-story.jpg`] = new Uint8Array(story);

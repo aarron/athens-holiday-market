@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { applications, applicationPhotos, cycles } from "@/db/schema";
+import { applications, applicationPhotos, artistPhotos, artists, cycles } from "@/db/schema";
 import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
 import { isNonprofitCategory } from "@/lib/nonprofit";
 
@@ -49,6 +49,20 @@ export async function spotlightArtists(cycleId?: number): Promise<SpotlightSourc
     : [];
   const firstPhoto = new Map<number, string>();
   for (const p of photoRows) if (!firstPhoto.has(p.applicationId)) firstPhoto.set(p.applicationId, p.url);
+
+  // Artists added directly (no application photos) add their photos on their
+  // artist page instead — use that page's cover photo for them.
+  const noPhotos = ids.filter((i) => !firstPhoto.has(i));
+  if (noPhotos.length) {
+    const pageRows = await db
+      .select({ applicationId: artists.applicationId, url: artistPhotos.url })
+      .from(artists)
+      .innerJoin(artistPhotos, eq(artistPhotos.artistId, artists.id))
+      .where(inArray(artists.applicationId, noPhotos))
+      .orderBy(asc(artistPhotos.position));
+    for (const p of pageRows)
+      if (p.applicationId != null && !firstPhoto.has(p.applicationId)) firstPhoto.set(p.applicationId, p.url);
+  }
 
   return apps
     .map((a) => {

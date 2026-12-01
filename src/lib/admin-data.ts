@@ -19,7 +19,12 @@ export type CommEvent = {
  */
 export async function getEmailComms(
   email: string,
-  app: { decisionSentAt: Date | null; decisionGroup: string | null; decisionEmailStatus: string | null },
+  app: {
+    status: string;
+    decisionSentAt: Date | null;
+    decisionGroup: string | null;
+    decisionEmailStatus: string | null;
+  },
 ): Promise<CommEvent[]> {
   const addr = email.trim().toLowerCase();
   const rows = await db
@@ -43,8 +48,16 @@ export async function getEmailComms(
   }));
 
   if (app.decisionSentAt) {
+    // Name it for what the artist got: an acceptance, a waitlist note, or a decline.
+    const group = app.decisionGroup ?? app.status;
+    const label =
+      group === "accepted" || group === "nonprofit"
+        ? "Acceptance email"
+        : group === "waitlist" || group === "waitlisted"
+          ? "Waitlist email"
+          : "Decision email";
     events.push({
-      label: `Decision email${app.decisionGroup ? ` (${app.decisionGroup})` : ""}`,
+      label,
       kind: "decision",
       sentAt: app.decisionSentAt,
       status: app.decisionEmailStatus ?? "sent",

@@ -15,6 +15,9 @@ const SOCIAL_PHOTO_OVERRIDES: Record<number, string> = {
   // live artist page is still linked to.
   947: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/IMG_5612-IJ81m9PK8OTkrSR6JKjqeAy6cocYiC.jpeg",
   874: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/IMG_5612-IJ81m9PK8OTkrSR6JKjqeAy6cocYiC.jpeg",
+  // Anita Brannon: flower-lidded stoneware jar and soap dish (first photo was
+  // her booth tent).
+  985: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/artists/56/Belongs_to_The_Mountain._Staunton_1-bDzqySd7jElJF9qwt0JayZWdQ6s7Al.jpg",
   // Sweet Olive Farm (non-profit): from sweetolivefarm.org, chosen by Aarron.
   1021: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/social-kit/photos/sweet-olive-farm-barn.jpg",
 };
@@ -30,6 +33,7 @@ export function socialPhotoUrl(applicationId: number | null | undefined, fallbac
 const SOCIAL_LABEL_OVERRIDES: Record<number, string> = {
   986: "Soft Sculpture, Painted Wood & Stoneware", // Cricket Bancroft
   976: "Paintings, Ornaments & Nativities", // Heidi Hensley
+  985: "Hand-Built Stoneware & Natural Soaps", // Anita Brannon
 };
 
 export function socialLabel(applicationId: number | null | undefined, fallback: string): string {

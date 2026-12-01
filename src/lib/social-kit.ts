@@ -104,17 +104,13 @@ function ellipsize(ctx: SKRSContext2D, text: string, maxWidth: number) {
   return t + "…";
 }
 
-/**
- * White rounded chip with the market logo, `chipW` wide, at `x`. `y` is the
- * chip's top edge, or its bottom edge when `fromBottom` (the height depends on
- * the logo's aspect, known only once it's loaded).
- */
+/** White rounded chip with the market logo, `chipW` wide, top-left at (x, y). */
 async function drawLogoChip(
   ctx: SKRSContext2D,
   x: number,
   y: number,
   chipW: number,
-  { shadow = false, fromBottom = false } = {},
+  { shadow = false } = {},
 ) {
   const logo = await loadLogo();
   if (!logo) return;
@@ -122,7 +118,6 @@ async function drawLogoChip(
   const logoW = chipW - inset * 2;
   const logoH = logoW * (logo.height / logo.width);
   const chipH = logoH + inset * 2;
-  if (fromBottom) y -= chipH;
   ctx.save();
   if (shadow) {
     ctx.shadowColor = "rgba(0,0,0,0.3)";
@@ -152,7 +147,9 @@ async function drawCard(
   ctx.fillStyle = "#faf5ea";
   ctx.fillRect(0, 0, w, h);
 
-  const photoH = Math.round(h * (kind === "square" ? 0.67 : 0.62));
+  // The photo takes most of the card; the band below is just tall enough for
+  // the text (about 260px plus margins).
+  const photoH = Math.round(h * (kind === "square" ? 0.67 : 0.82));
   if (photo) {
     drawCover(ctx, photo, 0, 0, w, photoH);
   } else {
@@ -160,9 +157,8 @@ async function drawCard(
     ctx.fillRect(0, 0, w, photoH);
   }
 
-  // Logo badge. Feed: small, top-left over the photo. Story: drawn later,
-  // in the dark band's empty lower area (see the end of this function).
-  if (kind === "square") await drawLogoChip(ctx, 32, 32, Math.round(w * 0.2), { shadow: true });
+  // Small logo badge, top-left over the photo.
+  await drawLogoChip(ctx, 32, 32, Math.round(w * 0.2), { shadow: true });
 
   // Soft gradient so the photo dissolves into the band instead of a hard edge.
   const scrimH = Math.round(h * 0.14);
@@ -212,9 +208,6 @@ async function drawCard(
     y,
   );
   setSpacing(ctx, "0px");
-
-  // Story: a larger logo at the foot of the band, aligned with the text.
-  if (kind === "story") await drawLogoChip(ctx, 72, h - 96, Math.round(w * 0.3), { fromBottom: true });
 
   return canvas.encode("jpeg", 92);
 }

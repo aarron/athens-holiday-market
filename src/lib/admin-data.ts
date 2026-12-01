@@ -211,11 +211,25 @@ export async function getJurors() {
   return db.query.users.findMany({ where: eq(users.role, "judge"), orderBy: [users.id] });
 }
 
+/**
+ * Artist pages for this year: pages tied to an application in the active
+ * cycle, plus anything still live or awaiting review (so nothing public is
+ * hidden). Past years' unpublished pages and old placeholders stay out.
+ */
 export async function listArtistsForAdmin() {
-  return db.query.artists.findMany({
-    orderBy: [desc(artists.submittedAt), asc(artists.name)],
-    with: { photos: { limit: 1, orderBy: (p, { asc }) => [asc(p.position)] } },
-  });
+  const [cycle, rows] = await Promise.all([
+    db.query.cycles.findFirst({ where: eq(cycles.isActive, true), columns: { id: true } }),
+    db.query.artists.findMany({
+      orderBy: [desc(artists.submittedAt), asc(artists.name)],
+      with: {
+        photos: { limit: 1, orderBy: (p, { asc }) => [asc(p.position)] },
+        application: { columns: { cycleId: true } },
+      },
+    }),
+  ]);
+  return rows.filter(
+    (a) => a.published || a.submittedAt != null || (cycle && a.application?.cycleId === cycle.id),
+  );
 }
 
 export async function getArtistForAdmin(id: number) {

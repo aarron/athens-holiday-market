@@ -22,6 +22,8 @@ export const applicationStatusEnum = pgEnum("application_status", [
   "accepted",
   "waitlisted",
   "rejected",
+  // Accepted, then dropped out. Off every artist email, list and count.
+  "canceled",
 ]);
 
 export const voteValueEnum = pgEnum("vote_value", ["yes", "maybe", "no"]);

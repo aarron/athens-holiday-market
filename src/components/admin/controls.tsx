@@ -86,6 +86,8 @@ const STATUS_OPTS: [string, string, string][] = [
   ["accepted", "Accept", "var(--color-fern-deep)"],
   ["waitlisted", "Waitlist", "var(--color-tangerine)"],
   ["rejected", "Reject", "var(--color-poppy)"],
+  // Accepted, then dropped out: off every artist email, list and count.
+  ["canceled", "Canceled", "var(--color-ink-soft)"],
 ];
 
 /** Clicking the active decision clears it, returning the application to review. */

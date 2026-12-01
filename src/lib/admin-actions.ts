@@ -16,7 +16,7 @@ function slugify(s: string) {
 }
 
 type VoteValue = "yes" | "maybe" | "no";
-type Status = "submitted" | "under_review" | "accepted" | "waitlisted" | "rejected";
+type Status = "submitted" | "under_review" | "accepted" | "waitlisted" | "rejected" | "canceled";
 
 /** Cast or change the current user's vote on an application. */
 export async function castVote(applicationId: number, value: VoteValue) {

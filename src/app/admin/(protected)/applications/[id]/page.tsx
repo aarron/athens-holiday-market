@@ -49,6 +49,7 @@ const HISTORY_LABEL: Record<string, string> = {
   accepted: "Accepted",
   waitlisted: "Waitlisted",
   rejected: "Rejected",
+  canceled: "Canceled",
   submitted: "Applied",
   under_review: "Applied",
 };
@@ -56,6 +57,7 @@ const HISTORY_COLOR: Record<string, string> = {
   accepted: "var(--color-fern-deep)",
   waitlisted: "var(--color-tangerine-deep)",
   rejected: "var(--color-poppy-deep)",
+  canceled: "var(--color-ink-soft)",
   submitted: "var(--color-ink)",
   under_review: "var(--color-sky-deep)",
 };

@@ -32,6 +32,7 @@ const STATUS_OPTIONS = [
   { value: "accepted", label: "Accepted" },
   { value: "waitlisted", label: "Waitlisted" },
   { value: "rejected", label: "Rejected" },
+  { value: "canceled", label: "Canceled" },
 ] as const;
 
 const PAYMENT_OPTIONS = [
@@ -55,6 +56,7 @@ const STATUS_RANK: Record<string, number> = {
   under_review: 2,
   submitted: 3,
   rejected: 4,
+  canceled: 5,
 };
 
 const selectCls =

@@ -99,6 +99,7 @@ export async function getParticipationHistory(
   const RANK: Record<string, number> = {
     accepted: 4,
     waitlisted: 3,
+    canceled: 3,
     submitted: 2,
     under_review: 2,
     rejected: 1,

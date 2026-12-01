@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
  * the matching tile can show as selected.
  */
 export type QuickFilter = {
-  status?: "all" | "pending" | "accepted" | "waitlisted" | "rejected";
+  status?: "all" | "pending" | "accepted" | "waitlisted" | "rejected" | "canceled";
   payment?: "all" | "paid" | "unpaid";
 };
 export const APPLY_FILTER_EVENT = "ahm:apply-filter";

@@ -19,6 +19,8 @@ export const APPLICATION_STATUS: Record<string, StatusStyle> = {
   accepted: { label: "Accepted", cls: "bg-fern-soft text-fern-deeper" },
   waitlisted: { label: "Waitlisted", cls: "bg-tangerine-soft text-tangerine-deep" },
   rejected: { label: "Rejected", cls: "bg-poppy-soft text-poppy-deep" },
+  // Accepted, then dropped out.
+  canceled: { label: "Canceled", cls: "bg-ink/10 text-ink-soft" },
 };
 
 export const BOOTH_FEE_STATUS: Record<"paid" | "unpaid" | "waived", StatusStyle> = {

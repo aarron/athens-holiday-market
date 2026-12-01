@@ -188,7 +188,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           {/* Photos — click to enlarge */}
           <PhotoGallery photos={app.photos} />
 
-          {/* About the work + artist details, one surface split by a rule. */}
+          {/* About the work, artist details, and jury notes: one surface split by rules. */}
           <div className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">
               About the work
@@ -249,12 +249,11 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 </DetailRow>
               )}
             </dl>
-          </div>
 
-          {/* Comments */}
-          <div className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
-            <h2 className="font-display text-lg font-extrabold">
-              Jury notes {app.comments.length > 0 && <span className="text-ink-soft">({app.comments.length})</span>}
+            <hr className="my-6 border-ink/10" />
+
+            <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">
+              Jury notes{app.comments.length > 0 && ` (${app.comments.length})`}
             </h2>
             <ul className="mt-3 divide-y divide-ink/10">
               {app.comments.map((c) => (

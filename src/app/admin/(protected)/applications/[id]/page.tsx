@@ -222,7 +222,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               <DetailRow label="Code of Conduct">
                 {app.conductAgreedAt
                   ? `Agreed ${app.conductAgreedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })}`
-                  : "Not on record (applied before it was required)"}
+                  : "Not on record"}
               </DetailRow>
               {socialLinks.length > 0 && (
                 <DetailRow label="Socials">
@@ -250,9 +250,9 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             <h2 className="font-display text-lg font-extrabold">
               Jury notes {app.comments.length > 0 && <span className="text-ink-soft">({app.comments.length})</span>}
             </h2>
-            <ul className="mt-4 space-y-4">
+            <ul className="mt-3 divide-y divide-ink/10">
               {app.comments.map((c) => (
-                <li key={c.id} className="rounded-lg bg-cream-soft p-4">
+                <li key={c.id} className="py-3">
                   <div className="flex items-center justify-between">
                     <span className="font-display font-bold">{c.user.name ?? c.user.email}</span>
                     <span className="text-xs text-ink-soft">{new Date(c.createdAt).toLocaleDateString()}</span>

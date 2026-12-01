@@ -18,6 +18,8 @@ const SOCIAL_PHOTO_OVERRIDES: Record<number, string> = {
   // Anita Brannon: flower-lidded stoneware jar and soap dish (first photo was
   // her booth tent).
   985: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/artists/56/Belongs_to_The_Mountain._Staunton_1-bDzqySd7jElJF9qwt0JayZWdQ6s7Al.jpg",
+  // Macy Rutledge: three leather bags (first photo was an outfit collage).
+  957: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/69437D57-0448-4E0E-8D80-3F9D4488D3A3-KsUriPMu78t6RRZxlW0pLOztrlWTeL.png",
   // Sweet Olive Farm (non-profit): from sweetolivefarm.org, chosen by Aarron.
   1021: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/social-kit/photos/sweet-olive-farm-barn.jpg",
 };

@@ -35,10 +35,6 @@ export default async function SocialKitPage() {
 
       {user.role === "admin" && (
         <div className="rounded-xl bg-cream-soft p-4">
-          <p className="mb-2 text-sm text-ink-soft">
-            The posting team is emailed a download link automatically when the accepted artists are
-            notified. You can rebuild the zip after later changes, grab the link, or re-send it here.
-          </p>
           <SpotlightKitActions />
         </div>
       )}

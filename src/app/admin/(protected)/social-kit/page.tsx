@@ -9,6 +9,7 @@ import {
   type SpotlightArtist,
 } from "@/components/admin/spotlight-downloader";
 import { SpotlightKitActions } from "@/components/admin/spotlight-kit-actions";
+import { socialPhotoUrl } from "@/lib/social-photos";
 
 export const metadata: Metadata = { title: "Social kit" };
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function SocialKitPage() {
     name: a.name,
     medium: a.medium ?? "",
     slug: a.slug,
-    photoUrl: a.photos[0]?.url ?? null,
+    photoUrl: socialPhotoUrl(a.applicationId, a.photos[0]?.url ?? null),
   }));
 
   return (

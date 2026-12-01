@@ -1,0 +1,24 @@
+/**
+ * The photo to use for an artist's social images (spotlight cards and the
+ * share images in their hub), by application id. Without an entry, the
+ * first photo is used. Picked by hand where the first photo isn't their best
+ * work, crops badly, or is stored sideways (cards ignore EXIF rotation).
+ */
+const SOCIAL_PHOTO_OVERRIDES: Record<number, string> = {
+  // Cricket Bancroft: painted bird ornaments.
+  986: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/IMG_1149-qSRiBqWCX5cuti6e5EmO3JCLfJpNX2.jpeg",
+  // Heidi Hensley: downtown street painting, white border trimmed.
+  976: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/social-kit/photos/heidi-hensley-downtown-painting.jpg",
+  // India Marks: pink-flower pearl earrings.
+  967: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/the%20India%20earrings%20-%20the%20pearl%20girls-nciUojXFUY2KEngtaG9qv9NAppupcS.jpeg",
+  // Beth Hughes: Lavender Pine spray. 874 is her 2025 application, which her
+  // live artist page is still linked to.
+  947: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/IMG_5612-IJ81m9PK8OTkrSR6JKjqeAy6cocYiC.jpeg",
+  874: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/IMG_5612-IJ81m9PK8OTkrSR6JKjqeAy6cocYiC.jpeg",
+  // Sweet Olive Farm (non-profit): from sweetolivefarm.org, chosen by Aarron.
+  1021: "https://uwqbnrbwvaadtaoc.public.blob.vercel-storage.com/social-kit/photos/sweet-olive-farm-barn.jpg",
+};
+
+export function socialPhotoUrl(applicationId: number | null | undefined, fallback: string | null): string | null {
+  return (applicationId != null && SOCIAL_PHOTO_OVERRIDES[applicationId]) || fallback;
+}

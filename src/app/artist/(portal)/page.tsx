@@ -10,6 +10,7 @@ import { ArtistEditor } from "@/components/artist/artist-editor";
 import { SharePanel } from "@/components/artist/share-panel";
 import { ExternalIcon } from "@/components/icons";
 import { EventDayEssentials } from "@/components/artist/event-day-essentials";
+import { socialPhotoUrl } from "@/lib/social-photos";
 
 export const metadata: Metadata = { title: "Your page", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export default async function ArtistPortalPage() {
   // The share kit only needs a photo, not a published page — so an artist who's
   // mid-edit (or waiting on approval) can still grab their promo images when the
   // "your kit is ready" email lands.
-  const heroPhoto = initial.photoUrls[0] ?? null;
+  const heroPhoto = socialPhotoUrl(artist.applicationId, initial.photoUrls[0] ?? null);
   const canShare = !!heroPhoto;
 
   const nonprofit = isNonprofitMedium(artist.medium);

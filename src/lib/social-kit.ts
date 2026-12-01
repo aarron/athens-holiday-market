@@ -13,6 +13,8 @@ import { put } from "@vercel/blob";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { applications, applicationPhotos } from "@/db/schema";
+import { socialPhotoUrl } from "@/lib/social-photos";
+import { isNonprofitCategory } from "@/lib/nonprofit";
 import { site } from "@/lib/site";
 
 /**
@@ -224,7 +226,13 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
  */
 export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Array; count: number }> {
   const apps = await db
-    .select({ id: applications.id, name: applications.name, medium: applications.medium })
+    .select({
+      id: applications.id,
+      name: applications.name,
+      businessName: applications.businessName,
+      medium: applications.medium,
+      category: applications.mediumCategory,
+    })
     .from(applications)
     .where(and(eq(applications.cycleId, cycleId), eq(applications.status, "accepted")));
 
@@ -245,11 +253,13 @@ export async function buildSpotlightZip(cycleId: number): Promise<{ zip: Uint8Ar
 
   const files: Record<string, Uint8Array> = {};
   await mapPool(apps, 4, async (a) => {
-    const photo = await loadPhoto(firstPhoto.get(a.id) ?? null);
-    const base = `${slugify(a.name) || `artist-${a.id}`}-${a.id}`;
+    const photo = await loadPhoto(socialPhotoUrl(a.id, firstPhoto.get(a.id) ?? null));
+    // A non-profit's card carries its organization's name, not its contact's.
+    const name = (isNonprofitCategory(a.category) && a.businessName) || a.name;
+    const base = `${slugify(name) || `artist-${a.id}`}-${a.id}`;
     const [feed, story] = await Promise.all([
-      drawCard("square", photo, a.name, a.medium ?? ""),
-      drawCard("story", photo, a.name, a.medium ?? ""),
+      drawCard("square", photo, name, a.medium ?? ""),
+      drawCard("story", photo, name, a.medium ?? ""),
     ]);
     files[`${base}-feed.jpg`] = new Uint8Array(feed);
     files[`${base}-story.jpg`] = new Uint8Array(story);

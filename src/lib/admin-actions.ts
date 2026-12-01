@@ -235,6 +235,26 @@ export async function publishArtist(applicationId: number) {
   return { ok: true, slug };
 }
 
+/**
+ * Email one accepted artist the setup-details email (the Nov 15 one), for
+ * artists added after it went out. Same approved copy as the scheduled send.
+ */
+export async function sendSetupEmail(applicationId: number) {
+  await requireAdmin();
+  const app = await db.query.applications.findFirst({ where: eq(applications.id, applicationId) });
+  if (!app || app.status !== "accepted") return { error: "Only accepted artists get the setup email." };
+  const res = await sendArtistLogistics(app.email, app.name);
+  if (!emailSent(res)) return { error: "The email didn't send — try again." };
+  await logAdminEvent({
+    action: "logistics.setup.send",
+    targetType: "application",
+    targetId: applicationId,
+    summary: `Emailed setup details to ${app.name}`,
+  });
+  revalidatePath(`/admin/applications/${applicationId}`);
+  return { sent: true as const };
+}
+
 /** Email event-day logistics to every accepted artist in the active cycle. */
 export async function emailAcceptedArtistsLogistics() {
   await requireAdmin();

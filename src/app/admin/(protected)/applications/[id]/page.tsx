@@ -26,6 +26,8 @@ import {
 import { PhotoGallery } from "@/components/admin/photo-gallery";
 import { BoothFeeInvoice } from "@/components/admin/booth-fee-invoice";
 import { AcceptanceEmailButton } from "@/components/admin/acceptance-email-button";
+import { SetupEmailButton } from "@/components/admin/setup-email-button";
+import { setupEmailSentAt } from "@/lib/setup-email-status";
 import { NonprofitToggle } from "@/components/admin/nonprofit-toggle";
 import { isNonprofitCategory } from "@/lib/nonprofit";
 import { Card } from "@/components/ui/card";
@@ -72,11 +74,12 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
   const [app, jurors, me] = await Promise.all([getApplication(appId), getJurors(), getSessionUser()]);
   if (!app) notFound();
 
-  const [artistProfile, history, comms, nav] = await Promise.all([
+  const [artistProfile, history, comms, nav, setupSentAt] = await Promise.all([
     getArtistForApplication(appId),
     getParticipationHistory(app.email, app.name, appId),
     getEmailComms(app.email, app),
     getAdjacentApplications(appId),
+    setupEmailSentAt(app),
   ]);
 
   const meEmail = me?.email?.toLowerCase();
@@ -320,10 +323,14 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <BoothFeeBadge paid={app.boothFeePaid} status={app.status} waived={isNonprofitCategory(app.mediumCategory)} />
               </div>
               {app.status === "accepted" && (
-                <div className="mb-4">
+                <div className="mb-4 space-y-2">
                   <AcceptanceEmailButton
                     applicationId={app.id}
                     sentAt={app.decisionSentAt ? new Date(app.decisionSentAt).toISOString() : null}
+                  />
+                  <SetupEmailButton
+                    applicationId={app.id}
+                    sentAt={setupSentAt ? setupSentAt.toISOString() : null}
                   />
                 </div>
               )}

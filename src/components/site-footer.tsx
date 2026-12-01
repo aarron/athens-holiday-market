@@ -7,8 +7,8 @@ import { MapPinIcon, MailIcon, ArrowRightIcon, BugFaceIcon, InstagramIcon, Faceb
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t-2 border-ink/10 bg-ink text-paper">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.1fr_1fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
           <div className="flex items-center gap-3">
             <Flower size={36} color="var(--color-fuchsia)" />
             <span className="font-display text-xl font-extrabold tracking-tight">
@@ -23,6 +23,13 @@ export function SiteFooter() {
             </a>
             , Athens, Georgia.
           </p>
+          <a
+            href={`mailto:${site.contactEmail}`}
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-paper/80 hover:text-fern"
+          >
+            <MailIcon size={16} aria-hidden />
+            {site.contactEmail}
+          </a>
           <div className="mt-5 flex items-center gap-3">
             <a
               href={site.social.instagramUrl}
@@ -82,44 +89,47 @@ export function SiteFooter() {
             </div>
           </address>
         </div>
+
+        <div>
+          <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-paper/50">
+            Policies
+          </h3>
+          <ul className="mt-4 space-y-2.5">
+            {[
+              { href: "/code-of-conduct", label: "Code of Conduct" },
+              { href: "/privacy", label: "Privacy Policy" },
+              { href: "/sms-terms", label: "SMS Terms" },
+            ].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="text-paper/80 hover:text-fern">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href={`${site.repoUrl}/issues/new`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-paper/80 hover:text-fern"
+              >
+                <BugFaceIcon size={16} aria-hidden />
+                Report a bug
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div className="border-t border-paper/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-paper/50 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>
-            © {site.event.year} {site.name}. Shop locally for the holidays.
+            © {site.event.year} {site.name} · Built by{" "}
+            <a href="http://aarronwalter.com" target="_blank" rel="noreferrer" className="link-invert whitespace-nowrap">
+              Aarron Walter
+            </a>
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a href={`mailto:${site.contactEmail}`} className="link-invert inline-flex items-center gap-1.5">
-              <MailIcon size={16} aria-hidden />
-              {site.contactEmail}
-            </a>
-            <Link href="/code-of-conduct" className="link-invert">
-              Code of Conduct
-            </Link>
-            <Link href="/privacy" className="link-invert">
-              Privacy Policy
-            </Link>
-            <Link href="/sms-terms" className="link-invert">
-              SMS Terms
-            </Link>
-            <a
-              href={`${site.repoUrl}/issues/new`}
-              target="_blank"
-              rel="noreferrer"
-              className="link-invert inline-flex items-center gap-1.5"
-            >
-              <BugFaceIcon size={16} aria-hidden />
-              Report a bug
-            </a>
-            <span>
-              Built by{" "}
-              <a href="http://aarronwalter.com" target="_blank" rel="noreferrer" className="link-invert">
-                Aarron Walter
-              </a>
-            </span>
-            <MotionToggle />
-          </div>
+          <MotionToggle />
         </div>
       </div>
     </footer>

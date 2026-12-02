@@ -133,7 +133,7 @@ export default async function AdminDashboard({
         />
       </div>
 
-      <AdminSearch />
+      {apps.length === 0 && <AdminSearch />}
 
       {apps.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-[var(--shadow-card)]">
@@ -146,6 +146,9 @@ export default async function AdminDashboard({
         </div>
       ) : (
         <section className="rounded-xl bg-white shadow-[var(--shadow-card)]">
+          <div className="border-b border-ink/10 p-5 sm:p-6">
+            <AdminSearch bare />
+          </div>
           <div className="p-5 sm:p-6">
             <h2 className="font-display text-lg font-extrabold">Applications</h2>
             {/* Two groups: where the jury stands, then the market itself. */}

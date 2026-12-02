@@ -6,7 +6,8 @@ import { adminSearch, type SearchResults, type PersonHit } from "@/lib/search-ac
 import { BoothFeeBadge } from "@/components/admin/badges";
 import { ExternalIcon } from "@/components/icons";
 
-export function AdminSearch() {
+/** `bare` drops the card so it can sit inside another surface (the dashboard's Applications card). */
+export function AdminSearch({ bare = false }: { bare?: boolean } = {}) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<SearchResults | null>(null);
   const [, start] = useTransition();
@@ -28,7 +29,7 @@ export function AdminSearch() {
   const count = res ? res.people.length + res.subscribers.length : 0;
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <div className={bare ? "" : "rounded-xl bg-white p-4 shadow-[var(--shadow-card)] sm:p-5"}>
       <div className="relative">
         <svg
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft"

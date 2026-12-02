@@ -13,13 +13,13 @@ const SCOPES = [
 ] as const;
 
 const STATUS_STYLE: Record<string, string> = {
-  queued: "bg-sky-soft text-sky-deep",
-  running: "bg-tangerine-soft text-tangerine-deep",
-  complete: "bg-fern-soft text-fern-deeper",
-  failed: "bg-poppy/10 text-poppy-deep",
+  queued: "text-sky-deep",
+  running: "text-tangerine-deep",
+  complete: "text-fern-deep",
+  failed: "text-poppy-deep",
 };
 
-export function ResearchPanel({ batches }: { batches: ResearchBatchRow[] }) {
+export function ResearchPanel({ batches, bare = false }: { batches: ResearchBatchRow[]; bare?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState<(typeof SCOPES)[number]["value"]>("southeast");
@@ -51,7 +51,7 @@ export function ResearchPanel({ batches }: { batches: ResearchBatchRow[] }) {
   }
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[var(--shadow-card)]">
+    <div className={bare ? "p-5 sm:px-6" : "rounded-xl bg-white p-4 shadow-[var(--shadow-card)]"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <SparkleIcon size={18} aria-hidden />
@@ -78,7 +78,7 @@ export function ResearchPanel({ batches }: { batches: ResearchBatchRow[] }) {
             <select
               value={scope}
               onChange={(e) => setScope(e.target.value as typeof scope)}
-              className="h-10 rounded-lg border-2 border-ink/15 bg-paper px-3 text-sm outline-none focus:border-fern-deep"
+              className="h-10 rounded-lg border border-ink/20 bg-paper px-3 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
             >
               {SCOPES.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -95,7 +95,7 @@ export function ResearchPanel({ batches }: { batches: ResearchBatchRow[] }) {
               max={120}
               value={target}
               onChange={(e) => setTarget(Number(e.target.value))}
-              className="h-10 w-24 rounded-lg border-2 border-ink/15 bg-paper px-3 text-sm outline-none focus:border-fern-deep"
+              className="h-10 w-24 rounded-lg border border-ink/20 bg-paper px-3 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
             />
           </div>
           <button
@@ -122,7 +122,7 @@ export function ResearchPanel({ batches }: { batches: ResearchBatchRow[] }) {
                   {b.added}
                   {b.target ? ` / ${b.target}` : ""}
                 </span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_STYLE[b.status] ?? "bg-cream text-ink-soft"}`}>
+                <span className={`w-16 text-right text-xs font-bold capitalize ${STATUS_STYLE[b.status] ?? "text-ink-soft"}`}>
                   {b.status}
                 </span>
               </span>

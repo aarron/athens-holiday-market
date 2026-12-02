@@ -23,7 +23,7 @@ export default async function ArtistPortalLayout({ children }: { children: React
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-ink-soft sm:inline">{user.email}</span>
             <form action={signOutAction}>
-              <button className="rounded-lg border-2 border-ink/15 px-3 py-1.5 text-sm font-semibold hover:bg-cream">
+              <button className="rounded-lg border-2 border-ink/15 px-3 py-1.5 text-sm font-semibold hover:bg-cream text-ink-soft hover:text-ink">
                 Log out
               </button>
             </form>

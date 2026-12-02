@@ -148,7 +148,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                     target="_blank"
                     rel="noreferrer nofollow"
                     aria-label={s?.label ?? key}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-display font-semibold transition-colors hover:bg-cream"
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-display font-semibold transition-colors hover:bg-cream text-ink-soft hover:text-ink"
                   >
                     <Icon size={16} aria-hidden />
                     {s?.label ?? key}

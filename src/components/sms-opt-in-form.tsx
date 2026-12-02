@@ -7,7 +7,7 @@ import { CelebrateIcon } from "@/components/icons";
 import { SMS_CONSENT_TEXT } from "@/lib/sms";
 
 const field =
-  "w-full rounded-lg border-2 border-ink/15 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-fern-deep placeholder:text-ink-soft/60";
+  "w-full rounded-lg border border-ink/20 bg-white px-4 py-3 text-base text-ink outline-none transition-colors focus:border-fern-deep focus:ring-1 focus:ring-fern-deep placeholder:text-ink-soft/60";
 
 /**
  * Market-updates signup. The base service is the EMAIL newsletter — anyone can

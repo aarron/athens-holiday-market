@@ -28,7 +28,7 @@ const SOCIALS = [
 ] as const;
 
 const MAX_PHOTOS = 6;
-const TEXTAREA = "w-full rounded-lg border-2 border-ink/15 bg-white px-3 py-2 outline-none focus:border-fern-deep";
+const TEXTAREA = "w-full rounded-lg border border-ink/20 bg-white px-3 py-2 outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep";
 
 async function uploadFile(file: File): Promise<string> {
   const fd = new FormData();

@@ -52,7 +52,7 @@ export function AdminSearch({ bare = false }: { bare?: boolean } = {}) {
           type="search"
           placeholder="Search everyone — name, email, business, website…"
           aria-label="Search applicants and subscribers"
-          className="h-12 w-full rounded-lg border-2 border-ink/15 bg-paper pl-11 pr-4 text-base outline-none transition-colors focus:border-fern-deep"
+          className="h-12 w-full rounded-lg border border-ink/20 bg-paper pl-11 pr-4 text-base outline-none transition-colors focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
         />
       </div>
 

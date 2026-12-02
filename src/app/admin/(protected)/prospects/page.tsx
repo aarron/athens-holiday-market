@@ -16,12 +16,41 @@ import { InvitePanel } from "@/components/admin/invite-panel";
 export const metadata: Metadata = { title: "Scouting", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-function Stat({ label, value, tone = "" }: { label: string; value: number; tone?: string }) {
-  return (
-    <div className="rounded-xl bg-white px-4 py-3 shadow-[var(--shadow-card)]">
-      <div className={`font-display text-2xl font-extrabold ${tone}`}>{value}</div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</div>
-    </div>
+/** A count that doubles as a filter link; selected = bold label underlined in its color. */
+function Stat({
+  label,
+  value,
+  accent,
+  href,
+  active = false,
+}: {
+  label: string;
+  value: number;
+  accent: string;
+  href?: string;
+  active?: boolean;
+}) {
+  const body = (
+    <>
+      <span className="block font-display text-3xl font-extrabold tabular-nums" style={{ color: accent }}>
+        {value}
+      </span>
+      <span
+        className={`mt-1 inline-block border-b-2 pb-0.5 text-sm ${
+          active ? "font-bold text-ink" : "border-transparent font-medium text-ink-soft group-hover:text-ink"
+        }`}
+        style={active ? { borderColor: accent } : undefined}
+      >
+        {label}
+      </span>
+    </>
+  );
+  return href ? (
+    <Link href={href} aria-current={active ? "page" : undefined} className="group block rounded">
+      {body}
+    </Link>
+  ) : (
+    <div>{body}</div>
   );
 }
 
@@ -61,12 +90,12 @@ export default async function ProspectsPage({
   ]);
   const invitePreview = inviteEmailHtml({ name: "there", token: "preview" });
 
-  const filters: { key: ProspectStatus | "all"; label: string; n: number }[] = [
-    { key: "new", label: "To review", n: summary.new },
-    { key: "shortlisted", label: "Invite", n: summary.shortlisted },
-    { key: "maybe", label: "Maybe", n: summary.maybe },
-    { key: "passed", label: "Ignore", n: summary.passed },
-    { key: "all", label: "All", n: summary.total },
+  const filters: { key: ProspectStatus | "all"; label: string; n: number; accent: string }[] = [
+    { key: "new", label: "To review", n: summary.new, accent: "var(--color-sky-deep)" },
+    { key: "shortlisted", label: "Invite", n: summary.shortlisted, accent: "var(--color-fern-deep)" },
+    { key: "maybe", label: "Maybe", n: summary.maybe, accent: "var(--color-tangerine-deep)" },
+    { key: "passed", label: "Ignore", n: summary.passed, accent: "var(--color-ink-soft)" },
+    { key: "all", label: "All", n: summary.total, accent: "var(--color-ink)" },
   ];
 
   return (
@@ -89,42 +118,36 @@ export default async function ProspectsPage({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label="Total" value={summary.total} />
-        <Stat label="To review" value={summary.new} />
-        <Stat label="Invite" value={summary.shortlisted} tone="text-fern-deep" />
-        <Stat label="Maybe" value={summary.maybe} tone="text-tangerine-deep" />
-        <Stat label="Ignore" value={summary.passed} tone="text-ink-soft" />
-        <Stat label="Emailed" value={summary.invited} tone="text-fuchsia-deep" />
-      </div>
-
-      <ResearchPanel batches={batches} />
-
-      <InvitePanel
-        ready={invCounts.ready}
-        emailed={invCounts.invited}
-        shortlisted={summary.shortlisted}
-        previewHtml={invitePreview}
-        recipients={inviteRecipients}
-      />
-
-      <div className="flex flex-wrap gap-1.5">
-        {filters.map((f) => {
-          const active = f.key === view;
-          return (
-            <Link
-              key={f.key}
-              href={`/admin/prospects?status=${f.key}`}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
-                active ? "bg-ink text-paper" : "bg-cream text-ink-soft hover:bg-cream/70"
-              }`}
-            >
-              {f.label} <span className="opacity-70">{f.n}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {/* One card: the triage counts (which filter the grid below), then the
+          two ways prospects come in and go out — auto-scout and invitations. */}
+      <section className="divide-y divide-ink/10 rounded-xl bg-white shadow-[var(--shadow-card)]">
+        <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[5fr_1fr] lg:gap-0">
+          <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
+            {filters.map((f) => (
+              <Stat
+                key={f.key}
+                label={f.label}
+                value={f.n}
+                accent={f.accent}
+                href={`/admin/prospects?status=${f.key}`}
+                active={f.key === view}
+              />
+            ))}
+          </div>
+          <div className="lg:border-l lg:border-ink/10 lg:pl-6">
+            <Stat label="Emailed" value={summary.invited} accent="var(--color-fuchsia-deep)" />
+          </div>
+        </div>
+        <ResearchPanel batches={batches} bare />
+        <InvitePanel
+          ready={invCounts.ready}
+          emailed={invCounts.invited}
+          shortlisted={summary.shortlisted}
+          previewHtml={invitePreview}
+          recipients={inviteRecipients}
+          bare
+        />
+      </section>
 
       {cards.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-[var(--shadow-card)]">

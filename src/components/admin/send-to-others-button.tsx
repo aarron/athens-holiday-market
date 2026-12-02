@@ -55,7 +55,7 @@ export function SendToOthersButton({ broadcastId }: { broadcastId: number }) {
         onChange={(e) => setEmails(e.target.value)}
         placeholder="artist@email.com, another@email.com"
         rows={3}
-        className="w-full rounded-lg border-2 border-ink/15 bg-paper px-3 py-2 text-sm outline-none focus:border-fern-deep"
+        className="w-full rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
       />
       <div className="flex items-center gap-2">
         <Button variant="create" size="sm" loading={pending} disabled={!emails.trim()} onClick={submit}>

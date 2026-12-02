@@ -487,7 +487,7 @@ export default function StyleGuidePage() {
               </label>
               <p className="text-xs text-ink-soft sm:col-span-2">
                 Every field is the shared <CopyToken value="<Field>" /> + <CopyToken value="<Input>/<Select>/<Textarea>" />{" "}
-                (<code className="font-mono text-xs">h-11 rounded-lg border-2 border-ink/15 focus:border-fern-deep</code>).
+                (<code className="font-mono text-xs">h-11 rounded-lg border border-ink/20 focus:border-fern-deep focus:ring-1 focus:ring-fern-deep</code>).
                 Field renders the error with a stable <code className="font-mono text-xs">{"{htmlFor}-error"}</code> id;
                 point the control&apos;s <code className="font-mono text-xs">aria-describedby</code> at it, and set{" "}
                 <code className="font-mono text-xs">autoComplete</code>.

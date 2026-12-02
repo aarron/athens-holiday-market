@@ -440,7 +440,7 @@ function ProspectModal({
                     placeholder={
                       f === "email" ? "artist@email.com" : f === "website" ? "https://…" : "@handle"
                     }
-                    className="h-9 w-full rounded-lg border-2 border-ink/15 bg-paper px-3 text-sm outline-none focus:border-fern-deep"
+                    className="h-9 w-full rounded-lg border border-ink/20 bg-paper px-3 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
                   />
                 </label>
               ))}
@@ -480,7 +480,7 @@ function ProspectModal({
                     href={webSearchUrl(business, card.medium)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink hover:bg-cream"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
                   >
                     <GlobeIcon size={15} aria-hidden /> Search the web <ExternalIcon size={13} aria-hidden />
                   </a>
@@ -490,7 +490,7 @@ function ProspectModal({
                     href={`https://instagram.com/${card.instagram}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink hover:bg-cream"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
                   >
                     <InstagramIcon size={15} aria-hidden /> Instagram <ExternalIcon size={13} aria-hidden />
                   </a>

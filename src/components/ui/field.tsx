@@ -3,7 +3,7 @@ import { ChevronDownIcon } from "@/components/icons";
 
 // The one field recipe — h-11, rounded-lg (8px), 2px ink/15 border, fern focus.
 const field =
-  "w-full rounded-lg border-2 border-ink/15 bg-white px-3 text-sm outline-none transition-colors focus:border-fern-deep disabled:opacity-60";
+  "w-full rounded-lg border border-ink/20 bg-white px-3 text-sm outline-none transition-colors focus:border-fern-deep focus:ring-1 focus:ring-fern-deep disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(
   function Input({ className = "", ...props }, ref) {

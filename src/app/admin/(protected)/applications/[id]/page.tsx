@@ -176,7 +176,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               {nav.position} of {nav.total}
             </span>
             {nav.prevId ? (
-              <Link href={`/admin/applications/${nav.prevId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream">
+              <Link href={`/admin/applications/${nav.prevId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream text-ink-soft hover:text-ink">
                 <BackIcon size={15} aria-hidden /> Prev
               </Link>
             ) : (
@@ -185,7 +185,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               </span>
             )}
             {nav.nextId ? (
-              <Link href={`/admin/applications/${nav.nextId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream">
+              <Link href={`/admin/applications/${nav.nextId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream text-ink-soft hover:text-ink">
                 Next <ArrowRightIcon size={15} aria-hidden />
               </Link>
             ) : (
@@ -252,7 +252,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border-2 border-ink/15 px-3 py-1 text-sm font-semibold capitalize hover:bg-cream"
+                        className="inline-flex items-center gap-1 rounded-full border-2 border-ink/15 px-3 py-1 text-sm font-semibold capitalize hover:bg-cream text-ink-soft hover:text-ink"
                       >
                         {key}
                         <ExternalIcon size={13} aria-hidden />

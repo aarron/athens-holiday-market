@@ -57,7 +57,7 @@ export function EmailEditor({
         onChange={(e) => setValue(e.target.value)}
         autoFocus
         aria-label="New email"
-        className="h-9 min-w-0 flex-1 rounded-lg border-2 border-ink/15 bg-paper px-2.5 text-sm outline-none focus:border-fern-deep"
+        className="h-9 min-w-0 flex-1 rounded-lg border border-ink/20 bg-paper px-2.5 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
       />
       <button type="submit" disabled={pending} className="h-9 rounded-lg bg-fern-deep px-3 font-display text-sm font-bold text-white disabled:opacity-50">
         {pending ? "Saving…" : "Save"}

@@ -91,7 +91,7 @@ export function BoothFeeInvoice({
             <button
               disabled={pending}
               onClick={() => run(() => sendBoothFeeReminderNow(applicationId))}
-              className="h-10 w-full rounded-lg border-2 border-ink/15 font-display text-sm font-bold text-ink transition-colors hover:bg-cream disabled:opacity-50"
+              className="h-10 w-full rounded-lg border-2 border-ink/15 font-display text-sm font-bold text-ink-soft transition-colors hover:bg-cream disabled:opacity-50 hover:text-ink"
             >
               {pending ? "Sending…" : "Send reminder now"}
             </button>

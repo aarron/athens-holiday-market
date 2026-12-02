@@ -92,7 +92,7 @@ export function ContactForm() {
             autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-12 w-full rounded-lg border-2 border-ink/15 bg-white px-3 outline-none focus:border-fern-deep"
+            className="h-12 w-full rounded-lg border border-ink/20 bg-white px-3 outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
           />
         </label>
         <label className="block">
@@ -104,7 +104,7 @@ export function ContactForm() {
             inputMode="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 w-full rounded-lg border-2 border-ink/15 bg-white px-3 outline-none focus:border-fern-deep"
+            className="h-12 w-full rounded-lg border border-ink/20 bg-white px-3 outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
           />
         </label>
       </div>
@@ -116,7 +116,7 @@ export function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="How can we help?"
-          className="w-full flex-1 resize-none rounded-lg border-2 border-ink/15 bg-white px-3 py-2 outline-none focus:border-fern-deep sm:min-h-[160px]"
+          className="w-full flex-1 resize-none rounded-lg border border-ink/20 bg-white px-3 py-2 outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep sm:min-h-[160px]"
         />
       </label>
 

@@ -16,7 +16,10 @@ export function InvitePanel({
   shortlisted,
   previewHtml,
   recipients,
+  bare = false,
 }: {
+  /** Drop the card so it can sit inside another surface. */
+  bare?: boolean;
   ready: number;
   emailed: number;
   shortlisted: number;
@@ -44,7 +47,7 @@ export function InvitePanel({
   }
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[var(--shadow-card)]">
+    <div className={bare ? "p-5 sm:px-6" : "rounded-xl bg-white p-4 shadow-[var(--shadow-card)]"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <MailboxIcon size={18} aria-hidden />
@@ -128,7 +131,7 @@ export function InvitePanel({
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="send"
                 autoComplete="off"
-                className="mt-1 h-10 w-full rounded-lg border-2 border-ink/15 bg-paper px-3 text-sm outline-none focus:border-fern-deep"
+                className="mt-1 h-10 w-full rounded-lg border border-ink/20 bg-paper px-3 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
               />
               <div className="mt-3 flex items-center gap-2">
                 <button

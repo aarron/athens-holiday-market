@@ -60,7 +60,7 @@ const STATUS_RANK: Record<string, number> = {
 };
 
 const selectCls =
-  "h-10 rounded-lg border-2 border-ink/15 bg-paper px-2.5 text-sm font-semibold text-ink outline-none focus:border-fern-deep";
+  "h-10 rounded-lg border border-ink/20 bg-paper px-2.5 text-sm font-semibold text-ink outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep";
 
 export function ApplicationsTable({
   rows,
@@ -228,7 +228,7 @@ export function ApplicationsTable({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search artists or mediums…"
-          className="h-10 min-w-[180px] flex-1 rounded-lg border-2 border-ink/15 bg-paper px-3 text-sm outline-none focus:border-fern-deep"
+          className="h-10 min-w-[180px] flex-1 rounded-lg border border-ink/20 bg-paper px-3 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
         />
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Filter by:</span>
         <select

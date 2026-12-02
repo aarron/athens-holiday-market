@@ -57,7 +57,7 @@ export default async function ArtistPortalPage() {
   const nonprofit = isNonprofitMedium(artist.medium);
   // An organization is greeted by its full name ("Welcome, Sweet Olive Farm").
   const first = nonprofit ? artist.name : artist.name.split(" ")[0];
-  const pill = "inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:bg-cream text-ink-soft hover:text-ink";
+  const pill = "inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:bg-cream text-ink-muted hover:text-ink";
 
   return (
     <div className="space-y-6">

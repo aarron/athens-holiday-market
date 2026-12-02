@@ -59,7 +59,7 @@ function SpotlightCard({ artist }: { artist: SpotlightArtist }) {
             type="button"
             onClick={() => download("story")}
             disabled={busy !== null}
-            className="flex-1 rounded-lg border-2 border-ink/15 px-2 py-1.5 text-xs font-semibold hover:bg-cream disabled:opacity-60 text-ink-soft hover:text-ink"
+            className="flex-1 rounded-lg border-2 border-ink/15 px-2 py-1.5 text-xs font-semibold hover:bg-cream disabled:opacity-60 text-ink-muted hover:text-ink"
           >
             {busy === "story" ? "…" : "Story"}
           </button>

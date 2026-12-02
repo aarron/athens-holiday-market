@@ -18,9 +18,9 @@ const variants: Record<Variant, string> = {
     "bg-fern-deep text-white shadow-[0_4px_0_0_var(--color-fern-deeper)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_var(--color-fern-deeper)] active:shadow-[0_2px_0_0_var(--color-fern-deeper)]",
   ink: "bg-ink text-paper hover:bg-ink-soft hover:-translate-y-0.5",
   outline: "border-2 border-ink text-ink bg-transparent hover:bg-ink hover:text-paper",
-  ghost: "text-ink-soft hover:bg-cream hover:text-ink",
+  ghost: "text-ink-muted hover:bg-cream hover:text-ink",
   // Light admin outline (Send test, Save draft, cancel-ish).
-  secondary: "border-2 border-ink/15 text-ink-soft hover:bg-cream hover:text-ink",
+  secondary: "border-2 border-ink/15 text-ink-muted hover:bg-cream hover:text-ink",
   // Flat admin fills.
   create: "bg-fuchsia text-white hover:opacity-90",
   confirm: "bg-fern-deep text-white hover:opacity-90",

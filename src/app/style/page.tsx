@@ -32,6 +32,7 @@ type Color = { name: string; token: string; hex: string; use: string; aa?: boole
 const NEUTRALS: Color[] = [
   { name: "Ink", token: "--color-ink", hex: "#17161B", use: "Primary text, dark fills", aa: true },
   { name: "Ink soft", token: "--color-ink-soft", hex: "#423E44", use: "Secondary text", aa: true },
+  { name: "Ink muted", token: "--color-ink-muted", hex: "#6F6973", use: "Ghost / outline button text (ink on hover)", aa: true },
   { name: "Paper", token: "--color-paper", hex: "#FAF5EA", use: "Page background" },
   { name: "Cream", token: "--color-cream", hex: "#F3EAD6", use: "Muted surfaces, hovers" },
   { name: "Cream soft", token: "--color-cream-soft", hex: "#F8F1E2", use: "Subtle row/section tint" },
@@ -213,7 +214,7 @@ export default function StyleGuidePage() {
             <a
               key={id}
               href={`#${id}`}
-              className="rounded-full border-2 border-ink/12 px-3 py-1 text-sm font-semibold text-ink-soft transition-colors hover:border-fern-deep hover:text-fern-deep"
+              className="rounded-full border-2 border-ink/12 px-3 py-1 text-sm font-semibold text-ink-muted transition-colors hover:border-fern-deep hover:text-fern-deep"
             >
               {label}
             </a>
@@ -455,7 +456,8 @@ export default function StyleGuidePage() {
                   <code className="font-mono text-xs">create</code> = fuchsia (new/primary send),{" "}
                   <code className="font-mono text-xs">confirm</code> = fern (approve),{" "}
                   <code className="font-mono text-xs">danger</code> = poppy (blast / destructive),{" "}
-                  <code className="font-mono text-xs">secondary</code> = light outline. Admin buttons use{" "}
+                  <code className="font-mono text-xs">secondary</code> = light outline. Every ghost or outline button sets its label in{" "}
+                  <code className="font-mono text-xs">text-ink-muted hover:text-ink</code>. Admin buttons use{" "}
                   <code className="font-mono text-xs">{`size="sm"`}</code>.
                 </p>
               </div>
@@ -760,7 +762,7 @@ export default function StyleGuidePage() {
                 <p className="mt-1 text-sm text-ink-soft">
                   <CopyToken value="3px solid var(--color-berry)" />, offset 2px, on every interactive element.
                 </p>
-                <button className="mt-3 rounded-lg border-2 border-ink/15 px-4 py-2 text-sm font-semibold">
+                <button className="mt-3 rounded-lg border-2 border-ink/15 px-4 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink">
                   Tab to me to see the ring
                 </button>
               </div>

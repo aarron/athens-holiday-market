@@ -33,10 +33,10 @@ export function ArtistShareButtons({ url, name }: { url: string; name: string })
   }
 
   const btn =
-    "inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:bg-cream text-ink-soft hover:text-ink";
+    "inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:bg-cream text-ink-muted hover:text-ink";
   // Icon-only variant (square-ish) so the row stays on one line.
   const iconBtn =
-    "inline-flex items-center justify-center rounded-full border-2 border-ink/15 p-2 transition-colors hover:bg-cream text-ink-soft hover:text-ink";
+    "inline-flex items-center justify-center rounded-full border-2 border-ink/15 p-2 transition-colors hover:bg-cream text-ink-muted hover:text-ink";
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2">

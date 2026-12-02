@@ -160,7 +160,7 @@ export function ProspectDeck({ queue }: { queue: ProspectCard[] }) {
         )}
         <div className="mt-6 flex justify-center gap-3">
           {history.length > 0 && (
-            <button onClick={undo} className="rounded-lg border-2 border-ink/15 px-4 py-2 text-sm font-semibold hover:bg-cream text-ink-soft hover:text-ink">
+            <button onClick={undo} className="rounded-lg border-2 border-ink/15 px-4 py-2 text-sm font-semibold hover:bg-cream text-ink-muted hover:text-ink">
               Undo last
             </button>
           )}
@@ -326,7 +326,7 @@ export function ProspectDeck({ queue }: { queue: ProspectCard[] }) {
                 href={webSearchUrl(business, [current.medium, current.city].filter(Boolean).join(" "))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
               >
                 <GlobeIcon size={15} aria-hidden /> Search the web <ExternalIcon size={13} aria-hidden />
               </a>
@@ -336,7 +336,7 @@ export function ProspectDeck({ queue }: { queue: ProspectCard[] }) {
                 href={`https://instagram.com/${current.instagram}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
               >
                 <InstagramIcon size={15} aria-hidden /> Instagram <ExternalIcon size={13} aria-hidden />
               </a>

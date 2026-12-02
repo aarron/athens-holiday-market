@@ -11,6 +11,7 @@
   /* neutrals */
   --color-ink: #17161b;
   --color-ink-soft: #423e44;
+  --color-ink-muted: #6f6973; /* ghost/outline button text — softer, still AA (≥4.8:1 on white and paper) */
   --color-paper: #faf5ea;
   --color-cream: #f3ead6;
   --color-white: #ffffff;

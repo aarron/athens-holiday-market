@@ -387,7 +387,7 @@ function RowDecision({
         onClick={() => onDecide(active ? "submitted" : value)}
         aria-pressed={active}
         title={active ? "Click again to clear this decision" : `Mark ${label.toLowerCase()}ed`}
-        className={`h-8 rounded-lg border-2 px-2.5 font-display text-xs font-bold transition-colors hover:bg-cream ${active ? "" : "text-ink-soft hover:text-ink"}`}
+        className={`h-8 rounded-lg border-2 px-2.5 font-display text-xs font-bold transition-colors hover:bg-cream ${active ? "" : "text-ink-muted hover:text-ink"}`}
         style={
           active
             ? { backgroundColor: color, borderColor: color, color: "#fff" }

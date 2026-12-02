@@ -480,7 +480,7 @@ function ProspectModal({
                     href={webSearchUrl(business, card.medium)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
                   >
                     <GlobeIcon size={15} aria-hidden /> Search the web <ExternalIcon size={13} aria-hidden />
                   </a>
@@ -490,7 +490,7 @@ function ProspectModal({
                     href={`https://instagram.com/${card.instagram}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-cream hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
                   >
                     <InstagramIcon size={15} aria-hidden /> Instagram <ExternalIcon size={13} aria-hidden />
                   </a>

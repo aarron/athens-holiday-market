@@ -67,7 +67,7 @@ function bulletList(v: string, s: number, e: number): Edit {
 }
 
 const BTN =
-  "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-ink/15 bg-white px-2 text-sm font-semibold text-ink transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fern-deep";
+  "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-ink/15 bg-white px-2 text-sm font-semibold text-ink-muted hover:text-ink transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-fern-deep";
 
 /**
  * Lightweight formatting bar for a plain markdown <textarea>. Applies the

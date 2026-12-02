@@ -122,7 +122,7 @@ export function SharePanel({
             <button
               type="button"
               onClick={() => copyCaption(i)}
-              className="mt-2 rounded-lg border-2 border-ink/15 px-3 py-1 text-xs font-semibold hover:bg-cream text-ink-soft hover:text-ink"
+              className="mt-2 rounded-lg border-2 border-ink/15 px-3 py-1 text-xs font-semibold hover:bg-cream text-ink-muted hover:text-ink"
             >
               {copied === i ? "Copied ✓" : "Copy caption"}
             </button>

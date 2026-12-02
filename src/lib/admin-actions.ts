@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { applications, votes, comments, artists, artistPhotos, cycles } from "@/db/schema";
+import { applications, votes, comments, artists, artistPhotos, cycles, subscribers } from "@/db/schema";
 import { ensureDbUser, requireAdmin } from "@/lib/admin-auth";
 import { cleanUrl, sanitizeSocials } from "@/lib/clean";
 import { logAdminEvent } from "@/lib/audit";
@@ -253,6 +253,34 @@ export async function sendSetupEmail(applicationId: number) {
   });
   revalidatePath(`/admin/applications/${applicationId}`);
   return { sent: true as const };
+}
+
+/**
+ * Change the email on an application — the artist page login, every artist
+ * email and the booth-fee invoice go to it. Their mailing-list row moves too,
+ * unless the new address is already on the list.
+ */
+export async function changeApplicationEmail(applicationId: number, newEmail: string) {
+  await requireAdmin();
+  const email = newEmail.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That doesn't look like an email address." };
+  const app = await db.query.applications.findFirst({ where: eq(applications.id, applicationId) });
+  if (!app) return { error: "Not found" };
+  const old = app.email.toLowerCase();
+  if (old === email) return { error: "That's already the email on file." };
+
+  await db.update(applications).set({ email, updatedAt: sql`now()` }).where(eq(applications.id, applicationId));
+  const taken = await db.query.subscribers.findFirst({ where: eq(subscribers.email, email) });
+  if (!taken) await db.update(subscribers).set({ email }).where(eq(subscribers.email, old));
+
+  await logAdminEvent({
+    action: "application.email.change",
+    targetType: "application",
+    targetId: applicationId,
+    summary: `Changed ${app.name}'s email from ${old} to ${email}`,
+  });
+  revalidatePath(`/admin/applications/${applicationId}`);
+  return { ok: true as const };
 }
 
 /** Email event-day logistics to every accepted artist in the active cycle. */

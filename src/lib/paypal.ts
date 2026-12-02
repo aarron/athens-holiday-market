@@ -63,7 +63,30 @@ function splitName(full: string): { given_name: string; surname?: string } {
   return { given_name, surname };
 }
 
-export type InvoiceResult = { ok: true; id: string; url: string | null } | { ok: false; error: string };
+/**
+ * Cancel a sent, unpaid invoice (its Pay Now link stops working). PayPal can't
+ * change an invoice's recipient, so a new email address means cancel + reissue.
+ */
+export async function cancelInvoice(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!paypalConfigured()) return { ok: false, error: "PayPal is not configured." };
+  try {
+    const token = await getAccessToken();
+    const res = await fetch(`${BASE}/v2/invoicing/invoices/${id}/cancel`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ send_to_recipient: false, send_to_invoicer: false }),
+    });
+    // 422 = already cancelled (or otherwise not cancellable); treat cancelled as done.
+    if (res.ok || res.status === 204) return { ok: true };
+    const body = await res.text();
+    if (res.status === 422 && /CANCELLED/i.test(body)) return { ok: true };
+    return { ok: false, error: `Couldn't cancel the old invoice (${res.status}).` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "PayPal request failed." };
+  }
+}
+
+export type InvoiceResult ={ ok: true; id: string; url: string | null } | { ok: false; error: string };
 
 /**
  * Create a booth-fee invoice and send it (PayPal emails the artist a Pay Now

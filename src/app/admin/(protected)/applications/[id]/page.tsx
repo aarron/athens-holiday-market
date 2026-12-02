@@ -27,6 +27,7 @@ import { PhotoGallery } from "@/components/admin/photo-gallery";
 import { BoothFeeInvoice } from "@/components/admin/booth-fee-invoice";
 import { AcceptanceEmailButton } from "@/components/admin/acceptance-email-button";
 import { SetupEmailButton } from "@/components/admin/setup-email-button";
+import { EmailEditor } from "@/components/admin/email-editor";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { setupEmailSentAt } from "@/lib/setup-email-status";
 import { NonprofitToggle } from "@/components/admin/nonprofit-toggle";
@@ -204,9 +205,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             <dl className="mt-4 divide-y divide-ink/5">
               {app.businessName && <DetailRow label="Business">{app.businessName}</DetailRow>}
               <DetailRow label="Email">
-                <a href={`mailto:${app.email}`} className="break-all link">
-                  {app.email}
-                </a>
+                <EmailEditor applicationId={app.id} email={app.email} canEdit={isAdmin} />
               </DetailRow>
               <DetailRow label="Mobile">{app.phone ?? "—"}</DetailRow>
               <DetailRow label="Website">
@@ -350,6 +349,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                       invoiceUrl={app.paypalInvoiceUrl}
                       invoicedAt={app.boothFeeInvoicedAt ? new Date(app.boothFeeInvoicedAt).toISOString() : null}
                       configured={paypalConfigured()}
+                      email={app.email}
                     />
                   </div>
                 </>
@@ -361,6 +361,13 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                   <div className="mt-3 space-y-2">
                     {!app.decisionSentAt && <AcceptanceEmailButton applicationId={app.id} />}
                     {!setupSentAt && <SetupEmailButton applicationId={app.id} />}
+                  </div>
+                )}
+                {/* Resend either one, e.g. after the artist asks us to use a new address. */}
+                {app.status === "accepted" && (app.decisionSentAt || setupSentAt) && (
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                    {app.decisionSentAt && <AcceptanceEmailButton applicationId={app.id} resend />}
+                    {setupSentAt && <SetupEmailButton applicationId={app.id} resend />}
                   </div>
                 )}
                 {emails.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { sendBoothFeeInvoice, sendBoothFeeReminderNow } from "@/lib/paypal-actions";
+import { reissueBoothFeeInvoice, sendBoothFeeInvoice, sendBoothFeeReminderNow } from "@/lib/paypal-actions";
 
 /** The PayPal wordmark rendered as brand-blue text (no trademarked logo art). */
 function PayPalMark() {
@@ -27,8 +27,10 @@ export function BoothFeeInvoice({
   invoiceUrl,
   invoicedAt,
   configured,
+  email,
 }: {
   applicationId: number;
+  email: string;
   status: string;
   paid: boolean;
   invoiceId: string | null;
@@ -92,6 +94,18 @@ export function BoothFeeInvoice({
               className="h-10 w-full rounded-lg border-2 border-ink/15 font-display text-sm font-bold text-ink transition-colors hover:bg-cream disabled:opacity-50"
             >
               {pending ? "Sending…" : "Send reminder now"}
+            </button>
+          )}
+          {!paid && (
+            <button
+              disabled={pending}
+              onClick={() => {
+                if (!confirm(`Cancel the current invoice and send a new one to ${email}?`)) return;
+                run(() => reissueBoothFeeInvoice(applicationId));
+              }}
+              className="text-sm font-semibold link disabled:opacity-50"
+            >
+              Reissue invoice to {email}
             </button>
           )}
         </div>

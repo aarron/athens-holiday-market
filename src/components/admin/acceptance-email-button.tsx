@@ -11,8 +11,11 @@ import { sendDecision } from "@/lib/admin-actions";
  */
 export function AcceptanceEmailButton({
   applicationId,
+  resend = false,
 }: {
   applicationId: number;
+  /** Already sent: a quiet text link that sends it again to the email on file. */
+  resend?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -24,7 +27,7 @@ export function AcceptanceEmailButton({
         type="button"
         disabled={pending}
         onClick={() => {
-          if (!confirm("Email this artist their acceptance, with the link to build their artist page?")) return;
+          if (!confirm((resend ? "Send it again to the email on file? " : "") + "Email this artist their acceptance, with the link to build their artist page?")) return;
           setMsg("");
           start(async () => {
             const r = await sendDecision(applicationId);
@@ -36,9 +39,13 @@ export function AcceptanceEmailButton({
             }
           });
         }}
-        className="flex h-11 w-full items-center justify-center rounded-lg bg-fern-deep font-display text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+        className={
+          resend
+            ? "text-sm font-semibold link disabled:opacity-50"
+            : "flex h-11 w-full items-center justify-center rounded-lg bg-fern-deep font-display text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+        }
       >
-        {pending ? "Sending…" : "Send acceptance email"}
+        {pending ? "Sending…" : resend ? "Resend acceptance email" : "Send acceptance email"}
       </button>
       {msg && <p className="mt-1.5 text-sm font-medium text-ink-soft">{msg}</p>}
     </div>

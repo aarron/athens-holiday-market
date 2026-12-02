@@ -90,14 +90,10 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
       )
     : comms;
 
-  // The category the medium is filed under, unless the artist's own words
-  // already say it ("Pottery" under "Ceramics & Pottery" reads as a repeat).
-  const filedUnder = app.mediumCategory ? currentCategory(app.mediumCategory) : null;
-  const mediumWords = (app.medium ?? "").toLowerCase().trim();
-  const category =
-    filedUnder && !(mediumWords && (filedUnder.toLowerCase().includes(mediumWords) || mediumWords.includes(filedUnder.toLowerCase())))
-      ? filedUnder
-      : null;
+  // Heading shows only the category; the artist's own words for their medium
+  // go under About the work.
+  const category = app.mediumCategory ? currentCategory(app.mediumCategory) : null;
+  const mediumWords = app.medium?.trim().replace(/[\s,;&/-]+$/, "") || null;
 
   const meEmail = me?.email?.toLowerCase();
   const myVote = app.votes.find((v) => v.user.email.toLowerCase() === meEmail)?.value;
@@ -134,21 +130,12 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           a long history row used to push them onto a new line at the left). */}
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
         <div className="min-w-0 flex-1">
-          {/* Name on its own line; one quiet line under it: status, their medium
-              in their words, then the category it's filed under (skipped when
-              it just repeats the medium). */}
+          {/* Name on its own line; one quiet line under it: status and the
+              category the work is filed under. */}
           <h1 className="text-3xl font-extrabold">{app.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <StatusBadge status={displayStatus(app.status, app.cycle.year)} />
-            {app.medium && (
-              <span className="line-clamp-2 text-base text-ink">{app.medium.trim().replace(/[\s,;&/-]+$/, "")}</span>
-            )}
-            {category && (
-              <>
-                <span aria-hidden className="text-ink-soft/50">·</span>
-                <span className="text-sm text-ink-soft">{category}</span>
-              </>
-            )}
+            {category && <span className="text-base text-ink-soft">{category}</span>}
           </div>
           {history.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -212,6 +199,11 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">
               About the work
             </h2>
+            {mediumWords && (
+              <p className="mt-2 text-sm">
+                <span className="font-semibold text-ink-soft">Medium:</span> {mediumWords}
+              </p>
+            )}
             <p className="mt-2 whitespace-pre-line leading-relaxed">{app.description}</p>
 
             <hr className="my-6 border-ink/10" />

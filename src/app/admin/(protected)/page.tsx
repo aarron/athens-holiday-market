@@ -152,7 +152,7 @@ export default async function AdminDashboard({
             <div className="mt-4 grid gap-6 lg:grid-cols-[4fr_3fr] lg:gap-0">
               <div>
                 <p className="font-display text-xs font-bold uppercase tracking-wide text-ink-soft">Jury</p>
-                <div className="-mx-3 mt-1 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
                   <StatFilterTile label="Submissions" value={stats.total} accent="var(--color-ink)" filter={{}} />
                   <StatFilterTile label="To review" value={stats.pending} accent="var(--color-sky)" filter={{ status: "pending" }} />
                   <StatFilterTile label="Waitlisted" value={stats.waitlisted} accent="var(--color-tangerine)" filter={{ status: "waitlisted" }} />
@@ -161,7 +161,7 @@ export default async function AdminDashboard({
               </div>
               <div className="lg:border-l lg:border-ink/10 lg:pl-6">
                 <p className="font-display text-xs font-bold uppercase tracking-wide text-ink-soft">Market</p>
-                <div className="-mx-3 mt-1 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-3">
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
                   <StatFilterTile label="Booths taken" value={boothsTaken} accent="var(--color-fern-deep)" filter={{ status: "accepted" }}>
                     <p>
                       {juried.artists} juried

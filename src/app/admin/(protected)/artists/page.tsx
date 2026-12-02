@@ -64,26 +64,22 @@ export default async function AdminArtists({
       {isAdmin && <AddArtistForm />}
 
       {/* Filter tabs */}
-      <nav className="flex flex-wrap items-center gap-1 border-b-2 border-ink/10" aria-label="Filter artist pages">
+      <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Filter artist pages">
         {TABS.map((t) => {
           const on = t.key === active.key;
+          // Same selected style as the dashboard stats: bold, dark, underlined.
           return (
             <Link
               key={t.key}
               href={t.key === "all" ? "/admin/artists" : `/admin/artists?tab=${t.key}`}
               aria-current={on ? "page" : undefined}
-              className={`-mb-0.5 flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-display font-bold transition-colors ${
-                on ? "border-fern-deep text-ink" : "border-transparent text-ink-soft hover:text-ink"
+              className={`border-b-2 pb-0.5 text-sm transition-colors ${
+                on
+                  ? "border-fern-deep font-bold text-ink"
+                  : "border-transparent font-medium text-ink-soft hover:text-ink"
               }`}
             >
-              {t.label}
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                  on ? "bg-fern-soft text-fern-deeper" : "bg-cream text-ink-soft"
-                }`}
-              >
-                {t.items.length}
-              </span>
+              {t.label} <span className="tabular-nums">{t.items.length}</span>
             </Link>
           );
         })}

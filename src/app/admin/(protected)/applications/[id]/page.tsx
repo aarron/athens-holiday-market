@@ -90,6 +90,15 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
       )
     : comms;
 
+  // The category the medium is filed under, unless the artist's own words
+  // already say it ("Pottery" under "Ceramics & Pottery" reads as a repeat).
+  const filedUnder = app.mediumCategory ? currentCategory(app.mediumCategory) : null;
+  const mediumWords = (app.medium ?? "").toLowerCase().trim();
+  const category =
+    filedUnder && !(mediumWords && (filedUnder.toLowerCase().includes(mediumWords) || mediumWords.includes(filedUnder.toLowerCase())))
+      ? filedUnder
+      : null;
+
   const meEmail = me?.email?.toLowerCase();
   const myVote = app.votes.find((v) => v.user.email.toLowerCase() === meEmail)?.value;
   const voteByUser = new Map(app.votes.map((v) => [v.user.id, v.value]));
@@ -125,17 +134,21 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           a long history row used to push them onto a new line at the left). */}
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-extrabold">{app.name}</h1>
+          {/* Name on its own line; one quiet line under it: status, their medium
+              in their words, then the category it's filed under (skipped when
+              it just repeats the medium). */}
+          <h1 className="text-3xl font-extrabold">{app.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <StatusBadge status={displayStatus(app.status, app.cycle.year)} />
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {app.mediumCategory && (
-              <span className="rounded-full bg-sky-soft px-2.5 py-0.5 text-xs font-bold text-sky-deep">
-                {currentCategory(app.mediumCategory)}
-              </span>
+            {app.medium && (
+              <span className="line-clamp-2 text-base text-ink">{app.medium.trim().replace(/[\s,;&/-]+$/, "")}</span>
             )}
-            <span className="text-lg text-ink-soft">{app.medium}</span>
+            {category && (
+              <>
+                <span aria-hidden className="text-ink-soft/50">·</span>
+                <span className="text-sm text-ink-soft">{category}</span>
+              </>
+            )}
           </div>
           {history.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">

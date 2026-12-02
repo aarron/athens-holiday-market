@@ -37,6 +37,18 @@ const SOCIAL_LABEL_OVERRIDES: Record<number, string> = {
   986: "Soft Sculpture, Painted Wood & Stoneware", // Cricket Bancroft
   976: "Paintings, Ornaments & Nativities", // Heidi Hensley
   985: "Hand-Built Stoneware & Natural Soaps", // Anita Brannon
+  // Tidied labels (2026-12-01), matching their artist pages.
+  981: "Linocut Prints", // Abigail West
+  1011: "Natural Skincare & Body Care", // Adrienne Chappell
+  1006: "Charcuterie Boards, Trivets & Bowls", // Andrea Welter
+  1012: "Hand-Thrown Pottery", // Camren Gober
+  1015: "Oyster Shell Art & Abstract Painting", // Davin Welter
+  996: "Wheel-Thrown & Handbuilt Ceramics", // Esther Mech
+  991: "Hand-Thrown Stoneware", // Lauren Zeichner
+  983: "Acrylic & Oil Paintings", // Louise Kidney
+  1007: "Digital & Mixed Media Art", // Mina Bryson
+  968: "Hand-Blown Glass", // Paul Bendzunas
+  955: "Acrylic Paintings", // Will Eskridge
 };
 
 export function socialLabel(applicationId: number | null | undefined, fallback: string): string {

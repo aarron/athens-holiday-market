@@ -87,6 +87,8 @@ export function categorizeMedium(text: string | null | undefined): MediumCategor
 const HEADING_OVERRIDES: Record<string, string> = {
   // Asked 2026-10: hand-builder, not a wheel potter; also makes body care.
   "anita-brannon": "Hand-Built Ceramics & Natural Body Care",
+  // Turned wood from her father's workshop; the category matcher misses it.
+  "andrea-welter": "Woodwork",
 };
 
 /** The heading shown under an artist's name ("Other" means show none). */

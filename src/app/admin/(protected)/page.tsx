@@ -150,7 +150,10 @@ export default async function AdminDashboard({
             <AdminSearch bare />
           </div>
           <div className="p-5 sm:p-6">
-            <h2 className="font-display text-lg font-extrabold">Applications</h2>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-lg font-extrabold">Applications</h2>
+              <MediumBlend blend={blend} />
+            </div>
             {/* Two groups: where the jury stands, then the market itself. */}
             <div className="mt-4 grid gap-6 lg:grid-cols-[4fr_3fr] lg:gap-0">
               <div>
@@ -188,7 +191,6 @@ export default async function AdminDashboard({
             </div>
           </div>
 
-          <MediumBlend blend={blend} bare />
           <ApplicationsTable rows={rows} canDecide={me?.role === "admin"} bare />
         </section>
       )}

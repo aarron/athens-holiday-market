@@ -39,7 +39,7 @@ export default async function SocialKitPage() {
       </div>
 
       {user.role === "admin" && (
-        <div className="flex flex-col gap-3 rounded-xl bg-cream-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-y border-ink/10 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-sm font-bold">Posting team zip</h2>
             <p className="text-sm text-ink-soft">Rebuild after changes, then email the team the link.</p>

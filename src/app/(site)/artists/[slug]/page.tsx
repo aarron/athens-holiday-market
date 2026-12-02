@@ -30,6 +30,7 @@ const SOCIALS: Record<string, { label: string; Icon: IconType }> = {
   etsy: { label: "Etsy", Icon: GlobeIcon },
 };
 import { site } from "@/lib/site";
+import { buttonClasses } from "@/components/ui/button";
 
 export const revalidate = 300;
 
@@ -130,7 +131,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                   href={cleanUrl(artist.website)!}
                   target="_blank"
                   rel="noreferrer nofollow"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-display font-semibold text-paper transition-colors hover:bg-ink-soft"
+                  className={buttonClasses({ variant: "ink", size: "sm", pill: true })}
                 >
                   Visit website
                   <ExternalIcon size={15} aria-hidden />
@@ -148,7 +149,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                     target="_blank"
                     rel="noreferrer nofollow"
                     aria-label={s?.label ?? key}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-display font-semibold transition-colors hover:bg-cream text-ink-muted hover:text-ink"
+                    className={buttonClasses({ variant: "secondary", size: "sm", pill: true })}
                   >
                     <Icon size={16} aria-hidden />
                     {s?.label ?? key}

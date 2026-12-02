@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { buttonClasses } from "@/components/ui/button";
 import { sendDecision } from "@/lib/admin-actions";
 
 /**
@@ -42,7 +43,7 @@ export function AcceptanceEmailButton({
         className={
           resend
             ? "text-sm font-semibold link disabled:opacity-50"
-            : "flex h-11 w-full items-center justify-center rounded-lg bg-fern-deep font-display text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            : buttonClasses({ variant: "confirm", size: "sm", className: "w-full" })
         }
       >
         {pending ? "Sending…" : resend ? "Resend acceptance email" : "Send acceptance email"}

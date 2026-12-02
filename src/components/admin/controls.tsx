@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { ExternalIcon } from "@/components/icons";
 import { VOTE_STATES } from "@/components/admin/badges";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { StatusMessage } from "@/components/ui/status-message";
 import {
@@ -362,7 +362,7 @@ export function DeleteApplicationButton({ applicationId, name }: { applicationId
     return (
       <button
         onClick={() => setArmed(true)}
-        className="rounded-lg border-2 border-poppy/40 px-4 py-2.5 text-sm font-display font-bold text-poppy-deep transition-colors hover:bg-poppy hover:text-white"
+        className={buttonClasses({ variant: "dangerOutline", size: "sm" })}
       >
         Delete this artist…
       </button>

@@ -19,6 +19,7 @@ import {
   MapPinIcon,
   ExternalIcon,
 } from "@/components/icons";
+import { buttonClasses } from "@/components/ui/button";
 
 const PROX_TONE: Record<"local" | "near" | "far", string> = {
   local: "bg-fern-soft text-fern-deeper",
@@ -448,7 +449,7 @@ function ProspectModal({
                 <button
                   type="button"
                   onClick={saveContact}
-                  className="rounded-lg bg-fern-deep px-4 py-2 text-sm font-display font-bold text-white hover:bg-fern-deeper"
+                  className={buttonClasses({ variant: "confirm", size: "sm" })}
                 >
                   Save
                 </button>
@@ -471,7 +472,7 @@ function ProspectModal({
                     href={card.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-display font-bold text-paper hover:bg-ink-soft"
+                    className={buttonClasses({ variant: "ink", size: "sm" })}
                   >
                     <GlobeIcon size={15} aria-hidden /> Visit website <ExternalIcon size={13} aria-hidden />
                   </a>
@@ -480,7 +481,7 @@ function ProspectModal({
                     href={webSearchUrl(business, card.medium)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
                   >
                     <GlobeIcon size={15} aria-hidden /> Search the web <ExternalIcon size={13} aria-hidden />
                   </a>
@@ -490,7 +491,7 @@ function ProspectModal({
                     href={`https://instagram.com/${card.instagram}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/15 px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-cream hover:text-ink"
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
                   >
                     <InstagramIcon size={15} aria-hidden /> Instagram <ExternalIcon size={13} aria-hidden />
                   </a>

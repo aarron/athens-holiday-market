@@ -5,7 +5,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { upload } from "@vercel/blob/client";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { Flower } from "@/components/brand";
 import { ProofreadField } from "@/components/proofread-field";
 import { CelebrateIcon } from "@/components/icons";
@@ -315,7 +315,7 @@ export function ApplicationForm({
               onClick={() =>
                 setValue("email", emailTypoSuggestion(watch("email"))!, { shouldValidate: true })
               }
-              className="mt-1.5 rounded-md border-2 border-fern-deep/30 px-2.5 py-1 text-sm font-semibold text-fern-deep hover:bg-fern-soft"
+              className={buttonClasses({ variant: "secondary", size: "xs", className: "mt-1.5" })}
             >
               Use {emailTypoSuggestion(watch("email"))}
             </button>

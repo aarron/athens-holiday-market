@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { buttonClasses } from "@/components/ui/button";
 import { sendSetupEmail } from "@/lib/admin-actions";
 
 /**
@@ -41,7 +42,7 @@ export function SetupEmailButton({
         className={
           resend
             ? "text-sm font-semibold link disabled:opacity-50"
-            : "flex h-11 w-full items-center justify-center rounded-lg border-2 border-fern-deep/40 bg-white font-display text-sm font-bold text-fern-deep transition-colors hover:bg-fern-deep/5 disabled:opacity-50"
+            : buttonClasses({ variant: "secondary", size: "sm", className: "w-full" })
         }
       >
         {pending ? "Sending…" : resend ? "Resend setup details email" : "Send setup details email"}

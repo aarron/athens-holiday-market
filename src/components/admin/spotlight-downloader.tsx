@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { zipSync } from "fflate";
 import { makeShareCard, type ShareCardKind } from "@/lib/share-card";
+import { buttonClasses } from "@/components/ui/button";
 
 export type SpotlightArtist = {
   name: string;
@@ -51,7 +52,7 @@ function SpotlightCard({ artist }: { artist: SpotlightArtist }) {
             type="button"
             onClick={() => download("square")}
             disabled={busy !== null}
-            className="flex-1 rounded-lg bg-fern-deep px-2 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+            className={buttonClasses({ variant: "confirm", size: "xs", className: "flex-1" })}
           >
             {busy === "square" ? "…" : "Feed"}
           </button>
@@ -59,7 +60,7 @@ function SpotlightCard({ artist }: { artist: SpotlightArtist }) {
             type="button"
             onClick={() => download("story")}
             disabled={busy !== null}
-            className="flex-1 rounded-lg border-2 border-ink/15 px-2 py-1.5 text-xs font-semibold hover:bg-cream disabled:opacity-60 text-ink-muted hover:text-ink"
+            className={buttonClasses({ variant: "secondary", size: "xs", className: "flex-1" })}
           >
             {busy === "story" ? "…" : "Story"}
           </button>
@@ -116,7 +117,7 @@ export function DownloadAll({ artists }: { artists: SpotlightArtist[] }) {
         type="button"
         onClick={downloadAll}
         disabled={done !== null || total === 0}
-        className="min-w-[13.5rem] rounded-lg bg-fern-deep px-4 py-2.5 text-sm font-bold text-white tabular-nums hover:opacity-90 disabled:opacity-70"
+        className={buttonClasses({ variant: "confirm", size: "sm", className: "min-w-[13.5rem] tabular-nums" })}
       >
         {done !== null ? `Making images… ${done} of ${total}` : `Download all images (${total})`}
       </button>

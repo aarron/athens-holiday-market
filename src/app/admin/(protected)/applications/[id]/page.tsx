@@ -35,6 +35,7 @@ import { isNonprofitCategory } from "@/lib/nonprofit";
 import { Card } from "@/components/ui/card";
 import { paypalConfigured } from "@/lib/paypal";
 import { BackIcon, ExternalIcon, ArrowRightIcon } from "@/components/icons";
+import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Application", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -163,20 +164,20 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               {nav.position} of {nav.total}
             </span>
             {nav.prevId ? (
-              <Link href={`/admin/applications/${nav.prevId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream text-ink-muted hover:text-ink">
+              <Link href={`/admin/applications/${nav.prevId}`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
                 <BackIcon size={15} aria-hidden /> Prev
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/10 px-3 py-1.5 font-semibold text-ink-soft/40">
+              <span className={buttonClasses({ variant: "secondary", size: "sm", className: "pointer-events-none opacity-40" })}>
                 <BackIcon size={15} aria-hidden /> Prev
               </span>
             )}
             {nav.nextId ? (
-              <Link href={`/admin/applications/${nav.nextId}`} className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/15 px-3 py-1.5 font-semibold transition-colors hover:bg-cream text-ink-muted hover:text-ink">
+              <Link href={`/admin/applications/${nav.nextId}`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
                 Next <ArrowRightIcon size={15} aria-hidden />
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-lg border-2 border-ink/10 px-3 py-1.5 font-semibold text-ink-soft/40">
+              <span className={buttonClasses({ variant: "secondary", size: "sm", className: "pointer-events-none opacity-40" })}>
                 Next <ArrowRightIcon size={15} aria-hidden />
               </span>
             )}
@@ -248,7 +249,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border-2 border-ink/15 px-3 py-1 text-sm font-semibold capitalize hover:bg-cream text-ink-muted hover:text-ink"
+                        className={buttonClasses({ variant: "secondary", size: "xs", pill: true, className: "capitalize" })}
                       >
                         {key}
                         <ExternalIcon size={13} aria-hidden />

@@ -5,7 +5,7 @@ import { isNonprofitMedium } from "@/lib/nonprofit";
 import { site } from "@/lib/site";
 import { makeShareCard, type ShareCardKind as Kind } from "@/lib/share-card";
 import { recordKitDownload } from "@/lib/artist-actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 
 const d0 = new Date(site.event.days[0].date + "T00:00");
@@ -122,7 +122,7 @@ export function SharePanel({
             <button
               type="button"
               onClick={() => copyCaption(i)}
-              className="mt-2 rounded-lg border-2 border-ink/15 px-3 py-1 text-xs font-semibold hover:bg-cream text-ink-muted hover:text-ink"
+              className={buttonClasses({ variant: "secondary", size: "xs", className: "mt-2" })}
             >
               {copied === i ? "Copied ✓" : "Copy caption"}
             </button>

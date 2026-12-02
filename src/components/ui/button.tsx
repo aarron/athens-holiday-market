@@ -2,13 +2,28 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 /**
- * The one button. `primary` is the marketing raised-ledge fill; `create` /
- * `confirm` / `danger` are the flat admin action fills (fuchsia / fern / poppy)
- * that used to be hand-rolled inline. All variants share the berry focus ring
- * and disabled treatment.
+ * The one button. Use <Button>/<ButtonLink>, or buttonClasses() for anything
+ * else that should look like one (a plain <a>, a <label>). Don't hand-roll
+ * button classes: pick a variant + size here.
+ *
+ * Admin: `ink` = the main action in a section, `confirm` = save/approve,
+ * `create` = new/send, `secondary` = everything else, `ghost` = no-chrome,
+ * `danger` / `dangerOutline` = destructive. Sizes: `xs` table rows and tight
+ * toolbars, `sm` admin default, `md`/`lg` public pages. `primary` is the
+ * marketing raised-ledge fill — one per marketing page. All variants share the
+ * berry focus ring and disabled treatment.
  */
-type Variant = "primary" | "ink" | "outline" | "ghost" | "secondary" | "create" | "confirm" | "danger";
-type Size = "sm" | "md" | "lg";
+export type Variant =
+  | "primary"
+  | "ink"
+  | "outline"
+  | "ghost"
+  | "secondary"
+  | "create"
+  | "confirm"
+  | "danger"
+  | "dangerOutline";
+export type Size = "xs" | "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 font-display font-semibold tracking-tight rounded-lg transition-all duration-200 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-berry disabled:opacity-50 disabled:pointer-events-none active:translate-y-px";
@@ -25,17 +40,32 @@ const variants: Record<Variant, string> = {
   create: "bg-fuchsia text-white hover:opacity-90",
   confirm: "bg-fern-deep text-white hover:opacity-90",
   danger: "bg-poppy text-white hover:opacity-90",
+  // Quiet destructive (Delete in a danger zone): outline until hovered.
+  dangerOutline: "border-2 border-poppy/40 text-poppy-deep hover:bg-poppy hover:text-white",
 };
 
 const sizes: Record<Size, string> = {
+  xs: "h-8 px-3 text-xs gap-1.5",
   sm: "h-10 px-4 text-sm",
   md: "h-11 px-5 text-[0.95rem]",
   lg: "h-14 px-8 text-lg",
 };
 
+/** Classes for anything that should look like a button. `pill` = fully rounded. */
+export function buttonClasses({
+  variant = "primary",
+  size = "md",
+  pill = false,
+  className = "",
+}: { variant?: Variant; size?: Size; pill?: boolean; className?: string } = {}) {
+  const b = pill ? base.replace("rounded-lg", "rounded-full") : base;
+  return `${b} ${variants[variant]} ${sizes[size]} ${className}`.trim();
+}
+
 type ButtonProps = {
   variant?: Variant;
   size?: Size;
+  pill?: boolean;
   /** Disables the button and swaps the label for `loadingLabel` while pending. */
   loading?: boolean;
   loadingLabel?: string;
@@ -44,6 +74,7 @@ type ButtonProps = {
 export function Button({
   variant = "primary",
   size = "md",
+  pill = false,
   loading = false,
   loadingLabel = "Working…",
   className = "",
@@ -57,7 +88,7 @@ export function Button({
       // proofread helpers) don't accidentally submit it. Real submit buttons
       // pass type="submit" explicitly, which wins via the spread below.
       type="button"
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={buttonClasses({ variant, size, pill, className })}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
@@ -70,10 +101,9 @@ export function Button({
 export function ButtonLink({
   variant = "primary",
   size = "md",
+  pill = false,
   className = "",
   ...props
-}: ButtonProps & ComponentProps<typeof Link>) {
-  return (
-    <Link className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...props} />
-  );
+}: Omit<ButtonProps, "loading" | "loadingLabel"> & ComponentProps<typeof Link>) {
+  return <Link className={buttonClasses({ variant, size, pill, className })} {...props} />;
 }

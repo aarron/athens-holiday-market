@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { changeApplicationEmail } from "@/lib/admin-actions";
+import { buttonClasses } from "@/components/ui/button";
 
 /** The applicant's email, with a Change link for admins (e.g. they ask us to use a new address). */
 export function EmailEditor({
@@ -57,9 +58,9 @@ export function EmailEditor({
         onChange={(e) => setValue(e.target.value)}
         autoFocus
         aria-label="New email"
-        className="h-9 min-w-0 flex-1 rounded-lg border border-ink/20 bg-paper px-2.5 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
+        className="h-10 min-w-0 flex-1 rounded-lg border border-ink/20 bg-paper px-2.5 text-sm outline-none focus:border-fern-deep focus:ring-1 focus:ring-fern-deep"
       />
-      <button type="submit" disabled={pending} className="h-9 rounded-lg bg-fern-deep px-3 font-display text-sm font-bold text-white disabled:opacity-50">
+      <button type="submit" disabled={pending} className={buttonClasses({ variant: "confirm", size: "sm" })}>
         {pending ? "Saving…" : "Save"}
       </button>
       <button type="button" onClick={() => setEditing(false)} className="text-sm font-semibold text-ink-soft hover:text-ink">

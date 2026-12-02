@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addSubscriber, setSubscriberStatus, removeSubscriber } from "@/lib/subscriber-actions";
 import { Input } from "@/components/ui/field";
+import { buttonClasses } from "@/components/ui/button";
 
 export type SubRow = {
   id: number;
@@ -145,7 +146,7 @@ export function SubscribersTable({ rows }: { rows: SubRow[] }) {
               setAdding((v) => !v);
               setAddMsg("");
             }}
-            className="h-10 rounded-lg bg-ink px-4 font-display text-sm font-bold text-paper hover:bg-ink-soft"
+            className={buttonClasses({ variant: "ink", size: "sm" })}
           >
             {adding ? "Close" : "Add subscriber"}
           </button>
@@ -180,7 +181,7 @@ export function SubscribersTable({ rows }: { rows: SubRow[] }) {
             </label>
             <button
               disabled={pending}
-              className="h-10 rounded-lg bg-fern-deep px-4 font-display text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
+              className={buttonClasses({ variant: "confirm", size: "sm" })}
             >
               Add
             </button>

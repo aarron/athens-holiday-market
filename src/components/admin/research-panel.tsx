@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { startProspectResearch } from "@/lib/prospect-actions";
 import type { ResearchBatchRow } from "@/lib/prospect-data";
 import { SparkleIcon } from "@/components/icons";
+import { buttonClasses } from "@/components/ui/button";
 
 const SCOPES = [
   { value: "athens", label: "Athens + NE Georgia" },
@@ -65,7 +66,7 @@ export function ResearchPanel({ batches, bare = false }: { batches: ResearchBatc
         <button
           onClick={() => setOpen((v) => !v)}
           disabled={active}
-          className="rounded-lg bg-ink px-4 py-2 text-sm font-display font-bold text-paper hover:bg-ink-soft disabled:opacity-50"
+          className={buttonClasses({ variant: "ink", size: "sm" })}
         >
           {active ? "Scouting…" : "Find more artists"}
         </button>
@@ -101,7 +102,7 @@ export function ResearchPanel({ batches, bare = false }: { batches: ResearchBatc
           <button
             onClick={onStart}
             disabled={pending}
-            className="h-10 rounded-lg bg-fern-deep px-4 text-sm font-display font-bold text-white hover:bg-fern-deeper disabled:opacity-60"
+            className={buttonClasses({ variant: "confirm", size: "sm" })}
           >
             Start scouting
           </button>

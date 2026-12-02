@@ -12,6 +12,7 @@ import { inviteCounts, listInvitableProspects, inviteEmailHtml } from "@/lib/pro
 import { ResearchPanel } from "@/components/admin/research-panel";
 import { ProspectGrid } from "@/components/admin/prospect-grid";
 import { InvitePanel } from "@/components/admin/invite-panel";
+import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Scouting", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -111,7 +112,7 @@ export default async function ProspectsPage({
         {summary.new > 0 && (
           <Link
             href="/admin/prospects/review"
-            className="rounded-lg bg-ink px-4 py-2.5 text-sm font-display font-bold text-paper hover:bg-ink-soft"
+            className={buttonClasses({ variant: "ink", size: "sm" })}
           >
             Review {summary.new} new →
           </Link>

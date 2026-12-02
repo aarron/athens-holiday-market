@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reissueBoothFeeInvoice, sendBoothFeeInvoice, sendBoothFeeReminderNow } from "@/lib/paypal-actions";
+import { buttonClasses } from "@/components/ui/button";
 
 /** The PayPal wordmark rendered as brand-blue text (no trademarked logo art). */
 function PayPalMark() {
@@ -91,7 +92,7 @@ export function BoothFeeInvoice({
             <button
               disabled={pending}
               onClick={() => run(() => sendBoothFeeReminderNow(applicationId))}
-              className="h-10 w-full rounded-lg border-2 border-ink/15 font-display text-sm font-bold text-ink-muted transition-colors hover:bg-cream disabled:opacity-50 hover:text-ink"
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "w-full" })}
             >
               {pending ? "Sending…" : "Send reminder now"}
             </button>

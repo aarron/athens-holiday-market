@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireArtistAccess } from "@/lib/admin-auth";
 import { signOutAction } from "@/lib/auth-actions";
 import { Flower } from "@/components/brand";
+import { buttonClasses } from "@/components/ui/button";
 
 export default async function ArtistPortalLayout({ children }: { children: React.ReactNode }) {
   // Access by email, not role — so a judge who also exhibits reaches the portal.
@@ -23,7 +24,7 @@ export default async function ArtistPortalLayout({ children }: { children: React
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-ink-soft sm:inline">{user.email}</span>
             <form action={signOutAction}>
-              <button className="rounded-lg border-2 border-ink/15 px-3 py-1.5 text-sm font-semibold hover:bg-cream text-ink-muted hover:text-ink">
+              <button className={buttonClasses({ variant: "secondary", size: "sm" })}>
                 Log out
               </button>
             </form>

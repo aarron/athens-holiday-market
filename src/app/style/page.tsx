@@ -445,21 +445,28 @@ export default function StyleGuidePage() {
                   Admin — semantic fills &amp; states
                 </h3>
                 <div className="flex flex-wrap items-center gap-3">
+                  <Button variant="ink" size="sm">Main action</Button>
+                  <Button variant="confirm" size="sm">Save</Button>
                   <Button variant="create" size="sm">+ Create</Button>
-                  <Button variant="confirm" size="sm">Confirm</Button>
-                  <Button variant="danger" size="sm">Send / delete</Button>
                   <Button variant="secondary" size="sm">Secondary</Button>
+                  <Button variant="ghost" size="sm">Ghost</Button>
+                  <Button variant="dangerOutline" size="sm">Delete</Button>
+                  <Button variant="danger" size="sm">Send to all</Button>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <Button variant="secondary" size="xs">Compact (xs)</Button>
+                  <Button variant="secondary" size="sm" pill>Pill</Button>
                   <Button variant="confirm" size="sm" loading loadingLabel="Sending…">Send</Button>
                   <Button variant="create" size="sm" disabled>Disabled</Button>
                 </div>
-                <p className="mt-2 text-xs text-ink-soft">
-                  <code className="font-mono text-xs">create</code> = fuchsia (new/primary send),{" "}
-                  <code className="font-mono text-xs">confirm</code> = fern (approve),{" "}
-                  <code className="font-mono text-xs">danger</code> = poppy (blast / destructive),{" "}
-                  <code className="font-mono text-xs">secondary</code> = light outline. Every ghost or outline button sets its label in{" "}
-                  <code className="font-mono text-xs">text-ink-muted hover:text-ink</code>. Admin buttons use{" "}
-                  <code className="font-mono text-xs">{`size="sm"`}</code>.
-                </p>
+                <ul className="mt-3 space-y-1 text-xs text-ink-soft">
+                  <li><code className="font-mono text-xs">ink</code>: the one main action in a section (Find more artists, Review new).</li>
+                  <li><code className="font-mono text-xs">confirm</code>: save, add or approve. <code className="font-mono text-xs">create</code>: start something new or send.</li>
+                  <li><code className="font-mono text-xs">secondary</code>: everything else; label in <code className="font-mono text-xs">text-ink-muted</code>, ink on hover. <code className="font-mono text-xs">ghost</code>: same, no border.</li>
+                  <li><code className="font-mono text-xs">dangerOutline</code> for a delete that waits in a danger zone; <code className="font-mono text-xs">danger</code> only for a blast you&apos;ve confirmed.</li>
+                  <li>Sizes: <code className="font-mono text-xs">sm</code> is the admin default, <code className="font-mono text-xs">xs</code> for table rows and tight toolbars, <code className="font-mono text-xs">md</code>/<code className="font-mono text-xs">lg</code> on public pages.</li>
+                  <li>Never hand-roll button classes. Use <code className="font-mono text-xs">{"<Button>"}</code>, <code className="font-mono text-xs">{"<ButtonLink>"}</code>, or <code className="font-mono text-xs">buttonClasses()</code> for a plain link or label. Toggles that show a choice (votes, decisions) are the one exception.</li>
+                </ul>
               </div>
             </div>
           </Section>

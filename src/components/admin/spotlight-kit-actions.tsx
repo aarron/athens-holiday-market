@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { emailPostingTeam, rebuildSpotlightKit } from "@/lib/admin-actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 
 /**
@@ -80,7 +80,7 @@ export function SpotlightKitActions() {
         {zipUrl && (
           <a
             href={zipUrl}
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-fern-deep/30 px-3 py-1.5 text-sm font-semibold text-fern-deep hover:bg-fern-deep/5"
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
           >
             Download zip ↓
           </a>

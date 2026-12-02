@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sendProspectInvites } from "@/lib/prospect-actions";
 import { CloseIcon, MailboxIcon } from "@/components/icons";
+import { buttonClasses } from "@/components/ui/button";
 
 /**
  * Invite shortlisted prospects to apply. The flow ends in a preview + a
@@ -70,7 +71,7 @@ export function InvitePanel({
             setOpen(true);
           }}
           disabled={ready === 0}
-          className="rounded-lg bg-ink px-4 py-2 text-sm font-display font-bold text-paper hover:bg-ink-soft disabled:opacity-40"
+          className={buttonClasses({ variant: "ink", size: "sm" })}
         >
           Preview &amp; invite {ready > 0 ? ready : ""}
         </button>
@@ -137,7 +138,7 @@ export function InvitePanel({
                 <button
                   onClick={send}
                   disabled={pending || confirm.trim().toLowerCase() !== "send"}
-                  className="rounded-lg bg-fern-deep px-4 py-2 text-sm font-display font-bold text-white hover:bg-fern-deeper disabled:opacity-40"
+                  className={buttonClasses({ variant: "confirm", size: "sm" })}
                 >
                   {pending ? "Sending…" : `Send ${recipients.length} invite${recipients.length === 1 ? "" : "s"}`}
                 </button>

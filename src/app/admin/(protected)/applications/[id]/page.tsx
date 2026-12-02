@@ -200,11 +200,15 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
         {/* Main column */}
         <div className="space-y-8">
-          {/* Photos — click to enlarge */}
-          <PhotoGallery photos={app.photos} />
-
-          {/* About the work, artist details, and jury notes: one surface split by rules. */}
+          {/* Photos (click to enlarge), about the work, artist details, and jury
+              notes: one surface split by rules. */}
           <div className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
+            {app.photos.length > 0 && (
+              <>
+                <PhotoGallery photos={app.photos} />
+                <hr className="my-6 border-ink/10" />
+              </>
+            )}
             <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">
               About the work
             </h2>
@@ -335,10 +339,11 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <DecisionControls applicationId={app.id} status={displayStatus(app.status, app.cycle.year)} />
               </>
             )}
-          </Card>
 
+          {/* Booth fee + emails share the vote card, set apart by a hairline and extra space. */}
           {isAdmin && (
-            <Card>
+            <>
+              <hr className="-mx-5 my-8 border-ink/10" />
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">Booth fee</h2>
                 <BoothFeeBadge paid={app.boothFeePaid} status={app.status} waived={isNonprofitCategory(app.mediumCategory)} />
@@ -414,8 +419,9 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                   </ul>
                 )}
               </div>
-            </Card>
+            </>
           )}
+          </Card>
 
           {isAdmin && app.status === "accepted" && (
             <Card>

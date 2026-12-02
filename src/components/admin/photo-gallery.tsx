@@ -64,7 +64,7 @@ export function PhotoGallery({ photos }: { photos: { id: number; url: string }[]
               openerRef.current = e.currentTarget;
               setIdx(i);
             }}
-            className="group block overflow-hidden rounded-lg bg-cream shadow-[var(--shadow-card)]"
+            className="group block overflow-hidden rounded-lg bg-cream"
             aria-label={`View photo ${i + 1} larger`}
           >
             <SafeImg

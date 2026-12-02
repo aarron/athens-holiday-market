@@ -148,33 +148,40 @@ export default async function AdminDashboard({
         <section className="rounded-xl bg-white shadow-[var(--shadow-card)]">
           <div className="p-5 sm:p-6">
             <h2 className="font-display text-lg font-extrabold">Applications</h2>
-            <div className="-mx-3 mt-3 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4 lg:grid-cols-7">
-              <StatFilterTile label="Submissions" value={stats.total} accent="var(--color-ink)" filter={{}} />
-              <StatFilterTile label="To review" value={stats.pending} accent="var(--color-sky)" filter={{ status: "pending" }} />
-              <StatFilterTile label="Booths taken" value={boothsTaken} accent="var(--color-fern-deep)" filter={{ status: "accepted" }}>
-                <p>
-                  {juried.artists} accepted
-                  {juried.sharedPairs > 0 && ` · ${juried.sharedPairs} shared`}
-                </p>
-                <p>
-                  {me?.role === "admin" && !isArchive ? (
-                    <JudgesExhibitingInput cycleId={current.id} value={judgesExhibiting} />
-                  ) : (
-                    <>
-                      + {judgesExhibiting} {judgesExhibiting === 1 ? "judge" : "judges"} exhibiting
-                    </>
-                  )}
-                </p>
-                {addedArtists > 0 && (
-                  <p>
-                    + {addedArtists} added {addedArtists === 1 ? "artist" : "artists"}
-                  </p>
-                )}
-              </StatFilterTile>
-              <StatFilterTile label="Waitlisted" value={stats.waitlisted} accent="var(--color-tangerine)" filter={{ status: "waitlisted" }} />
-              <StatFilterTile label="Rejected" value={stats.rejected} accent="var(--color-poppy-deep)" filter={{ status: "rejected" }} />
-              <StatFilterTile label="Fees paid" value={stats.paid} accent="var(--color-berry)" filter={{ payment: "paid" }} />
-              <StatFilterTile label="Fees unpaid" value={stats.unpaid} accent="var(--color-ink-soft)" filter={{ payment: "unpaid" }} />
+            {/* Two groups: where the jury stands, then the market itself. */}
+            <div className="mt-4 grid gap-6 lg:grid-cols-[4fr_3fr] lg:gap-0">
+              <div>
+                <p className="font-display text-xs font-bold uppercase tracking-wide text-ink-soft">Jury</p>
+                <div className="-mx-3 mt-1 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4">
+                  <StatFilterTile label="Submissions" value={stats.total} accent="var(--color-ink)" filter={{}} />
+                  <StatFilterTile label="To review" value={stats.pending} accent="var(--color-sky)" filter={{ status: "pending" }} />
+                  <StatFilterTile label="Waitlisted" value={stats.waitlisted} accent="var(--color-tangerine)" filter={{ status: "waitlisted" }} />
+                  <StatFilterTile label="Rejected" value={stats.rejected} accent="var(--color-poppy-deep)" filter={{ status: "rejected" }} />
+                </div>
+              </div>
+              <div className="lg:border-l lg:border-ink/10 lg:pl-6">
+                <p className="font-display text-xs font-bold uppercase tracking-wide text-ink-soft">Market</p>
+                <div className="-mx-3 mt-1 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-3">
+                  <StatFilterTile label="Booths taken" value={boothsTaken} accent="var(--color-fern-deep)" filter={{ status: "accepted" }}>
+                    <p>
+                      {juried.artists} juried
+                      {juried.sharedPairs > 0 && ` · ${juried.sharedPairs} shared`}
+                    </p>
+                    <p>
+                      {me?.role === "admin" && !isArchive ? (
+                        <JudgesExhibitingInput cycleId={current.id} value={judgesExhibiting} />
+                      ) : (
+                        <>
+                          {judgesExhibiting} {judgesExhibiting === 1 ? "judge" : "judges"}
+                        </>
+                      )}
+                      {addedArtists > 0 && ` · ${addedArtists} added`}
+                    </p>
+                  </StatFilterTile>
+                  <StatFilterTile label="Fees paid" value={stats.paid} accent="var(--color-berry)" filter={{ payment: "paid" }} />
+                  <StatFilterTile label="Fees unpaid" value={stats.unpaid} accent="var(--color-ink-soft)" filter={{ payment: "unpaid" }} />
+                </div>
+              </div>
             </div>
           </div>
 

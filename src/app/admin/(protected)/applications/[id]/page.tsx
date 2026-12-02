@@ -27,6 +27,7 @@ import { PhotoGallery } from "@/components/admin/photo-gallery";
 import { BoothFeeInvoice } from "@/components/admin/booth-fee-invoice";
 import { AcceptanceEmailButton } from "@/components/admin/acceptance-email-button";
 import { SetupEmailButton } from "@/components/admin/setup-email-button";
+import { UserAvatar } from "@/components/admin/user-avatar";
 import { setupEmailSentAt } from "@/lib/setup-email-status";
 import { NonprofitToggle } from "@/components/admin/nonprofit-toggle";
 import { isNonprofitCategory } from "@/lib/nonprofit";
@@ -257,12 +258,15 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             </h2>
             <ul className="mt-3 divide-y divide-ink/10">
               {app.comments.map((c) => (
-                <li key={c.id} className="py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display font-bold">{c.user.name ?? c.user.email}</span>
-                    <span className="text-xs text-ink-soft">{new Date(c.createdAt).toLocaleDateString()}</span>
+                <li key={c.id} className="flex gap-3 py-3">
+                  <UserAvatar email={c.user.email} size={32} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="truncate font-display font-bold">{c.user.name ?? c.user.email}</span>
+                      <span className="shrink-0 text-xs text-ink-soft">{new Date(c.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <p className="mt-0.5 whitespace-pre-line text-sm text-ink-soft">{c.body}</p>
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-sm text-ink-soft">{c.body}</p>
                 </li>
               ))}
               {app.comments.length === 0 && (

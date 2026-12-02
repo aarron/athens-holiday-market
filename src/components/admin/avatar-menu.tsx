@@ -2,52 +2,7 @@
 
 import { createElement, useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/lib/auth-actions";
-import {
-  GhostIcon,
-  CatIcon,
-  RobotIcon,
-  AlienIcon,
-  OwlIcon,
-  RocketIcon,
-  CrownIcon,
-  BalloonIcon,
-  CookiesIcon,
-  PizzaIcon,
-  BunnyHatIcon,
-  BugFaceIcon,
-} from "@/components/icons";
-
-const COLORS = ["#3f7d22", "#d21c96", "#17a898", "#f07f22", "#9c1c50", "#45bced"];
-
-const AVATAR_ICONS = [
-  GhostIcon,
-  CatIcon,
-  RobotIcon,
-  AlienIcon,
-  OwlIcon,
-  RocketIcon,
-  CrownIcon,
-  BalloonIcon,
-  CookiesIcon,
-  PizzaIcon,
-  BunnyHatIcon,
-  BugFaceIcon,
-];
-
-function hash(seed: string) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-function colorFor(seed: string) {
-  return COLORS[hash(seed) % COLORS.length];
-}
-
-function iconFor(seed: string) {
-  // Offset the seed so the icon and color aren't picked in lockstep.
-  return AVATAR_ICONS[hash(seed + "🎨") % AVATAR_ICONS.length];
-}
+import { avatarColor, avatarIcon } from "@/components/admin/user-avatar";
 
 export function AvatarMenu({
   name,
@@ -90,9 +45,9 @@ export function AvatarMenu({
         aria-expanded={open}
         aria-label="Account menu"
         className="flex h-9 w-9 items-center justify-center rounded-full text-white ring-1 ring-black/10 transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern-deep"
-        style={{ backgroundColor: colorFor(email) }}
+        style={{ backgroundColor: avatarColor(email.toLowerCase()) }}
       >
-        {createElement(iconFor(email), { size: 20, "aria-hidden": true })}
+        {createElement(avatarIcon(email.toLowerCase()), { size: 20, "aria-hidden": true })}
       </button>
 
       {open && (

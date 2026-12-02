@@ -69,7 +69,7 @@ export function BoothFeeInvoice({
         <button
           disabled={pending}
           onClick={() => run(() => sendBoothFeeInvoice(applicationId))}
-          className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-[#0070ba]/40 bg-white font-display text-sm font-bold text-ink transition-colors hover:bg-[#0070ba]/5 disabled:opacity-50"
+          className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-[#0070ba]/40 bg-white font-display text-sm font-bold text-ink-soft transition-colors hover:bg-[#0070ba]/5 hover:text-ink disabled:opacity-50"
         >
           {pending ? "Sending…" : <>Send <PayPalMark /> invoice</>}
         </button>

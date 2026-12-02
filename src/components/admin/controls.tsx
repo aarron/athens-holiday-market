@@ -42,7 +42,7 @@ export function VoteButtons({ applicationId, myVote }: { applicationId: number; 
               });
             }}
             className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border-2 font-display font-bold transition-all disabled:opacity-60 ${
-              active ? "text-white" : "text-ink hover:bg-cream"
+              active ? "text-white" : "text-ink-soft hover:bg-cream hover:text-ink"
             }`}
             style={active ? { backgroundColor: s.hue, borderColor: s.hue } : { borderColor: "var(--color-ink)", opacity: 0.9 }}
           >
@@ -133,7 +133,7 @@ export function DecisionControls({
               onClick={() => setConfirmTo(s !== cur ? s : UNDECIDED)}
               aria-pressed={active}
               title={active ? "Click again to clear this decision" : undefined}
-              className="h-9 w-full rounded-lg border-2 px-3 font-display text-sm font-bold transition-all disabled:opacity-60"
+              className={`h-9 w-full rounded-lg border-2 px-3 font-display text-sm font-bold transition-all disabled:opacity-60 ${active ? "" : "text-ink-soft hover:bg-cream hover:text-ink"}`}
               style={active ? { backgroundColor: color, borderColor: color, color: "#fff" } : { borderColor: "rgba(23,22,27,0.15)" }}
             >
               {label}
@@ -224,7 +224,7 @@ export function BoothFeePaidToggle({
         });
       }}
       className={`h-11 w-full rounded-lg border-2 font-display text-sm font-bold transition-all disabled:opacity-50 ${
-        paid ? "border-fern-deep bg-fern-soft text-fern-deep" : "border-ink/15 text-ink hover:bg-cream"
+        paid ? "border-fern-deep bg-fern-soft text-fern-deep" : "border-ink/15 text-ink-soft hover:bg-cream hover:text-ink"
       }`}
     >
       {!accepted ? "Accept first" : paid ? "✓ Paid — mark unpaid" : "Mark booth fee paid"}

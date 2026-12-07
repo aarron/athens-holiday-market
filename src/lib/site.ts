@@ -23,7 +23,7 @@ export const site = {
   artistInfo: {
     setup: [
       "Setup is 3–4:45pm on Thursday, December 10 and again on Friday, December 11, before doors open at 5pm.",
-      "Bring your own table, tent weights, and lighting — it's an evening market, so plan to light your booth.",
+      "Bring your own table and lighting — it's an evening market, so plan to light your booth. Tents are not permitted.",
       "Pack extension cords and gaffer tape; power is limited, so battery/LED lighting is safest.",
       "Break down after 9pm each night and leave your space clean.",
     ],

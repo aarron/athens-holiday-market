@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BackIcon, ExternalIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { getArtistForAdmin } from "@/lib/admin-data";
-import { SafeImg } from "@/components/admin/safe-img";
+import { CoverPicker } from "@/components/admin/cover-picker";
 import { ReviewControls } from "@/components/admin/review-controls";
 
 export const metadata: Metadata = { title: "Review artist", robots: { index: false } };
@@ -91,18 +91,8 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
               <h2 className="font-display text-sm font-bold uppercase tracking-wide text-ink-soft">
                 Photos
               </h2>
-              <div className="mt-3 grid grid-cols-3 gap-3">
-                {pc.photoUrls.map((url, i) => (
-                  <div key={url} className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="aspect-square w-full rounded-lg object-cover" />
-                    {i === 0 && (
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-fern-deep px-2 py-0.5 text-xs font-bold text-white">
-                        Cover
-                      </span>
-                    )}
-                  </div>
-                ))}
+              <div className="mt-3">
+                <CoverPicker artistId={artist.id} urls={pc.photoUrls} />
               </div>
             </section>
           )}
@@ -173,10 +163,8 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
             </div>
           )}
           {artist.photos.length > 0 && (
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {artist.photos.map((p) => (
-                <SafeImg key={p.id} src={p.url} alt="" className="aspect-square w-full rounded-lg object-cover" />
-              ))}
+            <div className="mt-4">
+              <CoverPicker artistId={artist.id} urls={artist.photos.map((p) => p.url)} />
             </div>
           )}
         </div>

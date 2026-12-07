@@ -193,9 +193,21 @@ export async function getAdjacentApplications(appId: number) {
 
 /** The public artist profile linked to an application, if any. */
 export async function getArtistForApplication(applicationId: number) {
+  // Also the page's content: artists added last minute (no real application)
+  // only have photos and words here, so the application view falls back to it.
   return db.query.artists.findFirst({
     where: eq(artists.applicationId, applicationId),
-    columns: { id: true, slug: true, published: true },
+    columns: {
+      id: true,
+      slug: true,
+      published: true,
+      statement: true,
+      bio: true,
+      website: true,
+      socials: true,
+      pendingContent: true,
+    },
+    with: { photos: { orderBy: (p, { asc }) => [asc(p.position)], columns: { id: true, url: true } } },
   });
 }
 

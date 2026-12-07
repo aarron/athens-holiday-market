@@ -111,7 +111,26 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
   ];
   const isAdmin = me?.role === "admin";
 
-  const socials = (app.socials ?? {}) as Record<string, string>;
+  // Artists added last minute have no real application: show what they put on
+  // their artist page (live content first, else their submitted draft).
+  const pageDraft = artistProfile?.pendingContent ?? null;
+  const pagePhotos =
+    artistProfile && artistProfile.photos.length > 0
+      ? artistProfile.photos
+      : (pageDraft?.photoUrls ?? []).map((url, i) => ({ id: -(i + 1), url }));
+  const photosFromPage = app.photos.length === 0 && pagePhotos.length > 0;
+  const photos = photosFromPage ? pagePhotos : app.photos;
+  const pageWords = [
+    artistProfile?.statement || pageDraft?.statement,
+    artistProfile?.bio || pageDraft?.bio,
+  ].filter((s): s is string => !!s?.trim());
+  const wordsFromPage = !app.description?.trim() && pageWords.length > 0;
+  const website = app.website || artistProfile?.website || pageDraft?.website || null;
+
+  const appSocials = (app.socials ?? {}) as Record<string, string>;
+  const socials = Object.values(appSocials).some((v) => v?.trim())
+    ? appSocials
+    : ((artistProfile?.socials as Record<string, string> | null) ?? pageDraft?.socials ?? {});
   const socialLinks = Object.entries(socials)
     .filter(([, v]) => v && v.trim())
     .map(([key, v]) => ({ key, url: socialUrl(key, v) }));
@@ -191,9 +210,17 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           {/* Photos (click to enlarge), about the work, artist details, and jury
               notes: one surface split by rules. */}
           <div className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
-            {app.photos.length > 0 && (
+            {photos.length > 0 && (
               <>
-                <PhotoGallery photos={app.photos} />
+                <PhotoGallery photos={photos} />
+                {photosFromPage && artistProfile && (
+                  <p className="mt-2 text-xs text-ink-soft">
+                    From their artist page. The first photo is the cover used for social images.{" "}
+                    <Link href={`/admin/artists/${artistProfile.id}`} className="font-semibold link">
+                      Change cover
+                    </Link>
+                  </p>
+                )}
                 <hr className="my-6 border-ink/10" />
               </>
             )}
@@ -205,7 +232,18 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <span className="font-semibold text-ink-soft">Medium:</span> {mediumWords}
               </p>
             )}
-            <p className="mt-2 whitespace-pre-line leading-relaxed">{app.description}</p>
+            {wordsFromPage ? (
+              <>
+                {pageWords.map((w, i) => (
+                  <p key={i} className="mt-2 whitespace-pre-line leading-relaxed">
+                    {w}
+                  </p>
+                ))}
+                <p className="mt-2 text-xs text-ink-soft">From their artist page.</p>
+              </>
+            ) : (
+              <p className="mt-2 whitespace-pre-line leading-relaxed">{app.description}</p>
+            )}
 
             <hr className="my-6 border-ink/10" />
 
@@ -219,14 +257,14 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               </DetailRow>
               <DetailRow label="Mobile">{app.phone ?? "—"}</DetailRow>
               <DetailRow label="Website">
-                {app.website ? (
+                {website ? (
                   <a
-                    href={app.website.startsWith("http") ? app.website : `https://${app.website}`}
+                    href={website.startsWith("http") ? website : `https://${website}`}
                     target="_blank"
                     rel="noreferrer"
                     className="break-all link"
                   >
-                    {app.website}
+                    {website}
                   </a>
                 ) : (
                   "—"

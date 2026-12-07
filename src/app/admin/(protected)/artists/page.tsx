@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listArtistsForAdmin } from "@/lib/admin-data";
-import { getSessionUser } from "@/lib/admin-auth";
 import { SafeImg } from "@/components/admin/safe-img";
-import { AddArtistForm } from "@/components/admin/add-artist-form";
 import { EditMyArtistPageButton } from "@/components/admin/edit-my-artist-page-button";
 import { ArtistRowActions } from "@/components/admin/artist-row-actions";
 import { readKitDownloads, kitDownloadTotal } from "@/lib/social-kit-downloads";
@@ -26,9 +24,8 @@ export default async function AdminArtists({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { tab } = await searchParams;
-  const [artists, me, kits] = await Promise.all([listArtistsForAdmin(), getSessionUser(), readKitDownloads()]);
+  const [artists, kits] = await Promise.all([listArtistsForAdmin(), readKitDownloads()]);
   const kitArtists = artists.filter((a) => kits.has(a.id)).length;
-  const isAdmin = me?.role === "admin";
 
   // Buckets are mutually exclusive: a submission awaiting review takes priority
   // over its published/draft state (mirrors stateOf's ordering).
@@ -61,8 +58,6 @@ export default async function AdminArtists({
         <strong className="text-ink">{kitArtists}</strong> of {artists.length} artists have downloaded their share
         images (counted since Oct 28, 2026).
       </p>
-
-      {isAdmin && <AddArtistForm />}
 
       {/* Filter tabs */}
       <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Filter artist pages">

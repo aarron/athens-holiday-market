@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { applications, votes, comments, artists, artistPhotos, cycles, subscribers } from "@/db/schema";
@@ -10,6 +11,7 @@ import { cleanUrl, sanitizeSocials } from "@/lib/clean";
 import { logAdminEvent } from "@/lib/audit";
 import { emailSent, sendDecisionEmail, sendArtistPageLive, sendArtistLogistics, sendArtistChangesRequested } from "@/lib/emails";
 import { promoteArtistSubmission } from "@/lib/artist-publish";
+import { socialPhotoUrl } from "@/lib/social-photos";
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -508,6 +510,63 @@ export async function setNonprofit(applicationId: number, on: boolean) {
     targetType: "application",
     targetId: applicationId,
     summary: `${app.name}: ${on ? "marked as a non-profit booth (no fee)" : `no longer a non-profit (category ${next})`}`,
+  });
+  return { ok: true as const };
+}
+
+/**
+ * Make one of an artist's photos the cover: first on their page, and the image
+ * the social kit (spotlight cards and their share images) uses. Reorders the
+ * live photos and, if they have a submission waiting, its photos too.
+ */
+export async function setArtistCover(artistId: number, url: string) {
+  await requireAdmin();
+  const artist = await db.query.artists.findFirst({
+    where: eq(artists.id, artistId),
+    with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
+  });
+  if (!artist) return { error: "Artist not found." };
+
+  const toFront = (list: string[]) => [url, ...list.filter((u) => u !== url)];
+  const live = artist.photos.map((p) => p.url);
+  const draft = artist.pendingContent?.photoUrls ?? [];
+  if (!live.includes(url) && !draft.includes(url)) return { error: "That photo isn't on their page." };
+
+  if (live.includes(url) && live[0] !== url) {
+    const order = toFront(live);
+    // At most six photos: plain updates are fine.
+    for (const p of artist.photos) {
+      await db.update(artistPhotos).set({ position: order.indexOf(p.url) }).where(eq(artistPhotos.id, p.id));
+    }
+  }
+  if (artist.pendingContent && draft.includes(url) && draft[0] !== url) {
+    await db
+      .update(artists)
+      .set({ pendingContent: { ...artist.pendingContent, photoUrls: toFront(draft) } })
+      .where(eq(artists.id, artistId));
+  }
+
+  await logAdminEvent({
+    action: "artist.cover",
+    targetType: "artist",
+    targetId: artistId,
+    summary: `Changed cover photo: ${artist.name}`,
+  });
+  revalidatePath(`/admin/artists/${artistId}`);
+  revalidatePath(`/artists/${artist.slug}`);
+  revalidatePath("/artists");
+  revalidatePath("/artist");
+  if (artist.applicationId) revalidatePath(`/admin/applications/${artist.applicationId}`);
+
+  // A hand-picked social photo (lib/social-photos.ts) still wins over the cover.
+  const pinned = socialPhotoUrl(artist.applicationId, null);
+  if (pinned && pinned !== url) {
+    return { ok: true as const, warning: "Cover updated, but their social images use a hand-picked photo set in code." };
+  }
+  // Refresh the posting team's spotlight zip in the background.
+  after(async () => {
+    const { rebuildActiveSpotlightZip } = await import("@/lib/social-kit-notify");
+    await rebuildActiveSpotlightZip();
   });
   return { ok: true as const };
 }

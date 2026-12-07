@@ -10,6 +10,7 @@ import { currentCategory } from "@/lib/mediums";
 import { getSessionUser } from "@/lib/admin-auth";
 import { ApplicationsTable, type Row } from "@/components/admin/applications-table";
 import { MediumBlend, type BlendRow } from "@/components/admin/medium-blend";
+import { AddArtistForm } from "@/components/admin/add-artist-form";
 import { CycleSelector } from "@/components/admin/cycle-selector";
 import { AdminSearch } from "@/components/admin/admin-search";
 
@@ -132,6 +133,9 @@ export default async function AdminDashboard({
           current={current.year}
         />
       </div>
+
+      {/* Last-minute fill-ins join the active year; admins only. */}
+      {me?.role === "admin" && current.isActive && <AddArtistForm />}
 
       {apps.length === 0 && <AdminSearch />}
 

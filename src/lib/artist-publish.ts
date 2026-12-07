@@ -31,6 +31,8 @@ export async function promoteArtistSubmission(artistId: number) {
       published: true,
       pendingContent: null,
       submittedAt: null,
+      reviewNote: null,
+      reviewNoteAt: null,
       updatedAt: new Date(),
     })
     .where(eq(artists.id, artistId));

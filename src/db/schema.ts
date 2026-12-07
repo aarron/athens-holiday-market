@@ -231,6 +231,10 @@ export const artists = pgTable("artists", {
   // Artist's submitted-but-unreviewed edits; null when nothing is pending.
   pendingContent: jsonb("pending_content").$type<PendingArtistContent>(),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  // Admin's "changes requested" note on a submission, shown in the artist's
+  // hub until they resubmit. Null when nothing is outstanding.
+  reviewNote: text("review_note"),
+  reviewNoteAt: timestamp("review_note_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [

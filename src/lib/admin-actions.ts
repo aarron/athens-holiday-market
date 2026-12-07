@@ -8,7 +8,7 @@ import { applications, votes, comments, artists, artistPhotos, cycles, subscribe
 import { ensureDbUser, requireAdmin } from "@/lib/admin-auth";
 import { cleanUrl, sanitizeSocials } from "@/lib/clean";
 import { logAdminEvent } from "@/lib/audit";
-import { emailSent, sendDecisionEmail, sendArtistPageLive, sendArtistLogistics } from "@/lib/emails";
+import { emailSent, sendDecisionEmail, sendArtistPageLive, sendArtistLogistics, sendArtistChangesRequested } from "@/lib/emails";
 import { promoteArtistSubmission } from "@/lib/artist-publish";
 
 function slugify(s: string) {
@@ -423,15 +423,44 @@ export async function approveArtistSubmission(artistId: number) {
   return promoteArtistSubmission(artistId);
 }
 
-/** Return a submission to the artist without publishing (clears pending). */
-export async function returnArtistSubmission(artistId: number) {
+/**
+ * Send a submission back to the artist with a note on what to change. Their
+ * draft stays as it is (so they edit rather than start over); it leaves the
+ * review queue, the note shows in their hub, and they're emailed the note.
+ */
+export async function requestArtistChanges(artistId: number, note: string) {
   await requireAdmin();
+  const text = note.trim().slice(0, 4000);
+  if (!text) return { error: "Write a note so the artist knows what to change." };
+
+  const artist = await db.query.artists.findFirst({ where: eq(artists.id, artistId) });
+  if (!artist?.pendingContent) return { error: "There's no submission to send back." };
+  const app = artist.applicationId
+    ? await db.query.applications.findFirst({
+        where: eq(applications.id, artist.applicationId),
+        columns: { email: true, name: true },
+      })
+    : null;
+  if (!app?.email) return { error: "No email on file for this artist." };
+
   await db
     .update(artists)
-    .set({ pendingContent: null, submittedAt: null })
+    .set({ submittedAt: null, reviewNote: text, reviewNoteAt: new Date(), updatedAt: new Date() })
     .where(eq(artists.id, artistId));
+
+  const res = await sendArtistChangesRequested(app.email, artist.name ?? app.name, text);
+  await logAdminEvent({
+    action: "artist.changes_requested",
+    targetType: "artist",
+    targetId: artistId,
+    summary: `Requested changes to artist page: ${artist.name ?? artist.slug}`,
+  });
   revalidatePath("/admin/artists");
-  return { ok: true };
+  revalidatePath(`/admin/artists/${artistId}`);
+  revalidatePath("/artist");
+  return emailSent(res)
+    ? { ok: true as const }
+    : { ok: true as const, warning: "Saved, but the email didn't send. The note still shows in their hub." };
 }
 
 /** Email an accepted artist their magic login link (admin-initiated). */

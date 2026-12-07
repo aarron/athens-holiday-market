@@ -46,15 +46,44 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
 
       {pc ? (
         <div className="mt-6 space-y-6">
-          <div className="flex flex-col gap-4 rounded-xl border-l-4 border-tangerine bg-white p-5 shadow-[var(--shadow-card)] lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="font-display font-bold text-tangerine-deep">Submitted for review</p>
-              <p className="mt-1 text-sm text-ink-soft">
-                Review the submission below. Approving replaces their live page.
-              </p>
+          {artist.submittedAt || !artist.reviewNote ? (
+            <div className="space-y-4 rounded-xl border-l-4 border-tangerine bg-white p-5 shadow-[var(--shadow-card)]">
+              <div>
+                <p className="font-display font-bold text-tangerine-deep">Submitted for review</p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Review the submission below. Approving replaces their live page; requesting changes emails
+                  the artist your note and keeps their draft.
+                </p>
+              </div>
+              <ReviewControls artistId={artist.id} artistName={artist.name} />
             </div>
-            <ReviewControls artistId={artist.id} />
-          </div>
+          ) : (
+            <div className="space-y-4 rounded-xl border-l-4 border-poppy bg-white p-5 shadow-[var(--shadow-card)]">
+              <div>
+                <p className="font-display font-bold text-poppy-deep">
+                  Changes requested
+                  {artist.reviewNoteAt && (
+                    <span className="font-sans text-sm font-medium text-ink-soft">
+                      {" "}
+                      ·{" "}
+                      {artist.reviewNoteAt.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "America/New_York",
+                      })}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Waiting on {artist.name.split(" ")[0]} to update and resubmit. Your note:
+                </p>
+                <p className="mt-2 whitespace-pre-line border-l-2 border-ink/10 pl-3 text-sm leading-relaxed text-ink">
+                  {artist.reviewNote}
+                </p>
+              </div>
+              <ReviewControls artistId={artist.id} artistName={artist.name} />
+            </div>
+          )}
 
           {/* Photos */}
           {pc.photoUrls && pc.photoUrls.length > 0 && (

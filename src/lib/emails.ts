@@ -99,6 +99,33 @@ export async function sendArtistPageLive(to: string, name: string, slug: string)
   }
 }
 
+/**
+ * Ask an artist to revise their submitted page before we publish it. The note
+ * is the admin's own words, sent verbatim; it also shows in their hub.
+ */
+export async function sendArtistChangesRequested(to: string, name: string, note: string) {
+  if (!resend) return { skipped: true as const };
+  const noteHtml = escapeHtml(note).replace(/\n/g, "<br>");
+  const inner = `
+    <h1 style="margin:0 0 12px;font-size:24px">A few changes before your page goes live</h1>
+    <p style="margin:0 0 14px;line-height:1.6">Hi ${escapeHtml(name)}, thanks for submitting your artist page for the
+      ${site.event.year} ${site.name}. Before we publish it, we'd like you to make a few changes:</p>
+    <div style="margin:0 0 18px;padding:14px 16px;border-left:4px solid #e8833a;background:#fdf6ee;line-height:1.6">${noteHtml}</div>
+    <p style="margin:0 0 18px"><a href="${site.url}/artist#edit" style="display:inline-block;background:#3f7d22;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700">Update your page →</a></p>
+    <p style="margin:0;font-size:13px;color:#6b6b6b;line-height:1.6">Your draft is saved just as you left it. Make the changes, then submit again and we'll take another look. Log in with this email address — the link is one-time, no password needed.</p>`;
+  try {
+    return await resend.emails.send({
+      from: EMAIL_FROM,
+      to,
+      subject: `A few changes to your ${site.name} page`,
+      html: wrap(inner),
+    });
+  } catch (e) {
+    console.error("[emails] failed to send changes-requested email:", e);
+    return { error: true as const };
+  }
+}
+
 /** Nudge an accepted artist who hasn't built their page yet. Best-effort. */
 export async function sendArtistPageReminder(to: string, name: string) {
   if (!resend) return { skipped: true as const };

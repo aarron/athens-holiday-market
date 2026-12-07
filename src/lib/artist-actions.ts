@@ -39,6 +39,9 @@ export async function submitArtistDraft(input: ArtistDraftInput) {
     .set({
       pendingContent: { statement, bio, website: cleanWebsite, socials: cleanSocials, logoUrl: logoUrl ?? null, photoUrls },
       submittedAt: new Date(),
+      // Resubmitting answers any "changes requested" note.
+      reviewNote: null,
+      reviewNoteAt: null,
       updatedAt: new Date(),
     })
     .where(eq(artists.id, base.id));

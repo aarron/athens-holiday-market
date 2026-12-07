@@ -44,13 +44,16 @@ async function uploadFile(file: File): Promise<string> {
 export function ArtistEditor({
   initial,
   status,
+  reviewNote = null,
   slug,
   published,
   selfPublish = false,
   nonprofit = false,
 }: {
   initial: Initial;
-  status: "draft" | "pending" | "published";
+  status: "draft" | "pending" | "published" | "changes";
+  /** Admin's "changes requested" note, shown until the artist resubmits. */
+  reviewNote?: string | null;
   slug: string;
   published: boolean;
   /** Staff (admins/judges) publish their own page without review. */
@@ -126,6 +129,7 @@ export function ArtistEditor({
           status={saved ? (selfPublish ? "published" : "pending") : status}
           slug={slug}
           published={published || (saved && selfPublish)}
+          note={saved ? null : reviewNote}
         />
       </div>
 
@@ -319,7 +323,28 @@ export function ArtistEditor({
   );
 }
 
-function StatusBanner({ status, slug, published }: { status: string; slug: string; published: boolean }) {
+function StatusBanner({
+  status,
+  slug,
+  published,
+  note,
+}: {
+  status: string;
+  slug: string;
+  published: boolean;
+  note?: string | null;
+}) {
+  if (status === "changes" && note) {
+    return (
+      <div className="mt-4 rounded-lg bg-poppy-soft px-4 py-3 text-sm text-ink">
+        <p className="font-semibold text-poppy-deep">A few changes before we publish your page</p>
+        <p className="mt-1.5 whitespace-pre-line leading-relaxed">{note}</p>
+        <p className="mt-2 text-ink-soft">
+          Your draft is saved below. Make the changes, then submit again and we&apos;ll take another look.
+        </p>
+      </div>
+    );
+  }
   const map: Record<string, { cls: string; text: string }> = {
     draft: { cls: "bg-sky-soft text-sky-deep", text: "Draft — not yet submitted. Fill this in and submit for review." },
     pending: { cls: "bg-tangerine-soft text-tangerine-deep", text: "In review — our team is reviewing your submission. We'll email you when it's live." },

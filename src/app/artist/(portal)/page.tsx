@@ -42,7 +42,10 @@ export default async function ArtistPortalPage() {
     photoUrls: pc?.photoUrls ?? artist.photos.map((p) => p.url),
   };
 
-  const status: "draft" | "pending" | "published" = artist.pendingContent
+  const status: "draft" | "pending" | "published" | "changes" =
+    artist.reviewNote && !artist.submittedAt
+      ? "changes"
+      : artist.pendingContent
     ? "pending"
     : artist.published
       ? "published"
@@ -104,7 +107,7 @@ export default async function ArtistPortalPage() {
 
       {/* Your page (editor) */}
       <div id="edit" className="scroll-mt-20">
-        <ArtistEditor initial={initial} status={status} slug={artist.slug} published={artist.published} selfPublish={isStaff(user.role)} nonprofit={nonprofit} />
+        <ArtistEditor initial={initial} status={status} reviewNote={artist.reviewNote} slug={artist.slug} published={artist.published} selfPublish={isStaff(user.role)} nonprofit={nonprofit} />
       </div>
     </div>
   );

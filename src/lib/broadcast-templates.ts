@@ -159,14 +159,12 @@ ${signoff}`,
     {
       id: "setup-correction",
       name: "Correction: no tents",
-      subject: `A quick correction — ${site.name} ${year}`,
-      body: `Hi there,
+      subject: `Oops — no tents needed!`,
+      body: `Hi all,
 
-Our recent setup emails asked you to bring tent weights. That was our mistake, and we're sorry for the confusion. **Tents are not permitted at the market**, so please leave the tent and weights at home. Just bring your table and lighting.
+Sorry for the mix-up: our setup emails mentioned tent weights, but **tents aren't allowed**, so leave them at home. Just bring your table and lights.
 
-We're keeping an eye on the weather this week and hoping it clears up for ${day1.split(",")[0]} evening.
-
-See you soon!
+We're watching the weather and hoping for a clear ${day1.split(",")[0]} night. See you soon!
 
 ${signoff}`,
     },

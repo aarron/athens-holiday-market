@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   // @napi-rs/canvas ships a native .node addon (used by the social-kit spotlight
   // renderer). Keep it external so Next requires it from node_modules at runtime
   // instead of trying to bundle the binary (which breaks resolution).
-  serverExternalPackages: ["@napi-rs/canvas"],
+  serverExternalPackages: ["@napi-rs/canvas", "heic-convert"],
   // The social-kit spotlight renderer reads the brand font + logo from disk at
   // runtime (server-side canvas). Public assets aren't in the serverless function
   // filesystem by default, so trace them into every route that can trigger a

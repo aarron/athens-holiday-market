@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { put } from "@vercel/blob";
 import { getSessionUser } from "@/lib/admin-auth";
 import { acceptedApplicationIdForEmail, ensureArtistForApplication } from "@/lib/magic";
+import { heicToJpeg, isHeic } from "@/lib/heic";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,28 @@ export async function POST(req: Request) {
   }
 
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+  // iPhone HEIC won't display in most browsers: store it as a JPEG instead.
+  if (isHeic(file)) {
+    let jpeg: Buffer;
+    try {
+      jpeg = await heicToJpeg(await file.arrayBuffer());
+    } catch (e) {
+      console.error("[artist upload] HEIC conversion failed:", e);
+      return NextResponse.json(
+        { error: "We couldn't read that photo. Please save it as a JPEG and try again." },
+        { status: 415 },
+      );
+    }
+    const name = safe.replace(/\.hei[cf]$/i, "") + ".jpg";
+    const blob = await put(`artists/${artist.id}/${name}`, jpeg, {
+      access: "public",
+      addRandomSuffix: true,
+      contentType: "image/jpeg",
+    });
+    return NextResponse.json({ url: blob.url });
+  }
+
   const blob = await put(`artists/${artist.id}/${safe}`, file, {
     access: "public",
     addRandomSuffix: true,

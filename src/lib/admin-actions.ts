@@ -424,9 +424,10 @@ export async function approveArtistSubmission(artistId: number) {
 }
 
 /**
- * Send a submission back to the artist with a note on what to change. Their
- * draft stays as it is (so they edit rather than start over); it leaves the
- * review queue, the note shows in their hub, and they're emailed the note.
+ * Ask an artist to change their page, with a note. Works on a submission
+ * awaiting review (their draft is kept and leaves the queue) or on a page
+ * that's already live (it stays live until they resubmit and we approve).
+ * The note is emailed to them and shows in their hub until they resubmit.
  */
 export async function requestArtistChanges(artistId: number, note: string) {
   await requireAdmin();
@@ -434,7 +435,7 @@ export async function requestArtistChanges(artistId: number, note: string) {
   if (!text) return { error: "Write a note so the artist knows what to change." };
 
   const artist = await db.query.artists.findFirst({ where: eq(artists.id, artistId) });
-  if (!artist?.pendingContent) return { error: "There's no submission to send back." };
+  if (!artist) return { error: "Artist not found." };
   const app = artist.applicationId
     ? await db.query.applications.findFirst({
         where: eq(applications.id, artist.applicationId),
@@ -448,7 +449,7 @@ export async function requestArtistChanges(artistId: number, note: string) {
     .set({ submittedAt: null, reviewNote: text, reviewNoteAt: new Date(), updatedAt: new Date() })
     .where(eq(artists.id, artistId));
 
-  const res = await sendArtistChangesRequested(app.email, artist.name ?? app.name, text);
+  const res = await sendArtistChangesRequested(app.email, artist.name ?? app.name, text, { live: artist.published && !artist.pendingContent });
   await logAdminEvent({
     action: "artist.changes_requested",
     targetType: "artist",

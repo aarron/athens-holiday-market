@@ -103,21 +103,31 @@ export async function sendArtistPageLive(to: string, name: string, slug: string)
  * Ask an artist to revise their submitted page before we publish it. The note
  * is the admin's own words, sent verbatim; it also shows in their hub.
  */
-export async function sendArtistChangesRequested(to: string, name: string, note: string) {
+export async function sendArtistChangesRequested(
+  to: string,
+  name: string,
+  note: string,
+  { live = false }: { live?: boolean } = {},
+) {
   if (!resend) return { skipped: true as const };
   const noteHtml = escapeHtml(note).replace(/\n/g, "<br>");
+  const intro = live
+    ? `Hi ${escapeHtml(name)}, thanks for building your artist page for the ${site.event.year} ${site.name}. We'd like you to make a few updates to it:`
+    : `Hi ${escapeHtml(name)}, thanks for submitting your artist page for the ${site.event.year} ${site.name}. Before we publish it, we'd like you to make a few changes:`;
+  const footer = live
+    ? "Your page stays up as it is while you work. Make the changes, then submit and we'll publish the update."
+    : "Your draft is saved just as you left it. Make the changes, then submit again and we'll take another look.";
   const inner = `
-    <h1 style="margin:0 0 12px;font-size:24px">A few changes before your page goes live</h1>
-    <p style="margin:0 0 14px;line-height:1.6">Hi ${escapeHtml(name)}, thanks for submitting your artist page for the
-      ${site.event.year} ${site.name}. Before we publish it, we'd like you to make a few changes:</p>
+    <h1 style="margin:0 0 12px;font-size:24px">${live ? "A few updates to your artist page" : "A few changes before your page goes live"}</h1>
+    <p style="margin:0 0 14px;line-height:1.6">${intro}</p>
     <div style="margin:0 0 18px;padding:14px 16px;border-left:4px solid #e8833a;background:#fdf6ee;line-height:1.6">${noteHtml}</div>
     <p style="margin:0 0 18px"><a href="${site.url}/artist#edit" style="display:inline-block;background:#3f7d22;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700">Update your page →</a></p>
-    <p style="margin:0;font-size:13px;color:#6b6b6b;line-height:1.6">Your draft is saved just as you left it. Make the changes, then submit again and we'll take another look. Log in with this email address — the link is one-time, no password needed.</p>`;
+    <p style="margin:0;font-size:13px;color:#6b6b6b;line-height:1.6">${footer} Log in with this email address — the link is one-time, no password needed.</p>`;
   try {
     return await resend.emails.send({
       from: EMAIL_FROM,
       to,
-      subject: `A few changes to your ${site.name} page`,
+      subject: live ? `A few updates to your ${site.name} page` : `A few changes to your ${site.name} page`,
       html: wrap(inner),
     });
   } catch (e) {

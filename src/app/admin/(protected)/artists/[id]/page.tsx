@@ -136,11 +136,42 @@ export default async function AdminArtistReview({ params }: { params: Promise<{ 
         </div>
       ) : (
         <div className="mt-6 rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
-          <p className="text-ink-soft">
-            {artist.published
-              ? "This page is live with no pending changes."
-              : "No submission yet. The artist hasn't submitted their page for review."}
-          </p>
+          {artist.reviewNote ? (
+            <div>
+              <p className="font-display font-bold text-poppy-deep">
+                Changes requested
+                {artist.reviewNoteAt && (
+                  <span className="font-sans text-sm font-medium text-ink-soft">
+                    {" "}
+                    ·{" "}
+                    {artist.reviewNoteAt.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      timeZone: "America/New_York",
+                    })}
+                  </span>
+                )}
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">
+                Waiting on {artist.name.split(" ")[0]} to update and resubmit
+                {artist.published ? "; the page stays live meanwhile" : ""}. Your note:
+              </p>
+              <p className="mt-2 whitespace-pre-line border-l-2 border-ink/10 pl-3 text-sm leading-relaxed text-ink">
+                {artist.reviewNote}
+              </p>
+            </div>
+          ) : (
+            <p className="text-ink-soft">
+              {artist.published
+                ? "This page is live with no pending changes."
+                : "No submission yet. The artist hasn't submitted their page for review."}
+            </p>
+          )}
+          {artist.published && (
+            <div className="mt-4">
+              <ReviewControls artistId={artist.id} artistName={artist.name} canApprove={false} />
+            </div>
+          )}
           {artist.photos.length > 0 && (
             <div className="mt-4 grid grid-cols-3 gap-3">
               {artist.photos.map((p) => (

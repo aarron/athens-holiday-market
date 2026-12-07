@@ -337,10 +337,14 @@ function StatusBanner({
   if (status === "changes" && note) {
     return (
       <div className="mt-4 rounded-lg bg-poppy-soft px-4 py-3 text-sm text-ink">
-        <p className="font-semibold text-poppy-deep">A few changes before we publish your page</p>
+        <p className="font-semibold text-poppy-deep">
+          {published ? "A few updates we'd like on your page" : "A few changes before we publish your page"}
+        </p>
         <p className="mt-1.5 whitespace-pre-line leading-relaxed">{note}</p>
         <p className="mt-2 text-ink-soft">
-          Your draft is saved below. Make the changes, then submit again and we&apos;ll take another look.
+          {published
+            ? "Your page stays up as it is. Make the changes below, then submit and we'll publish the update."
+            : "Your draft is saved below. Make the changes, then submit again and we'll take another look."}
         </p>
       </div>
     );

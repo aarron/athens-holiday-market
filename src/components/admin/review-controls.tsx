@@ -12,7 +12,16 @@ import { StatusMessage } from "@/components/ui/status-message";
  * Requesting changes opens a note box; the note is emailed to the artist
  * verbatim and shown in their hub until they resubmit.
  */
-export function ReviewControls({ artistId, artistName }: { artistId: number; artistName: string }) {
+export function ReviewControls({
+  artistId,
+  artistName,
+  canApprove = true,
+}: {
+  artistId: number;
+  artistName: string;
+  /** False for a live page with no submission: only "Request changes" applies. */
+  canApprove?: boolean;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ text: string; tone: "success" | "error" | "neutral" } | null>(null);
@@ -52,7 +61,7 @@ export function ReviewControls({ artistId, artistName }: { artistId: number; art
           className="w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm leading-relaxed focus:border-fern-deep focus:outline-none focus:ring-1 focus:ring-fern-deep"
         />
         <p className="text-xs text-ink-soft">
-          Emailed to {first} as written, with a link back to their draft. It also shows in their hub until they resubmit.
+          Emailed to {first} as written, with a link to update their page. It also shows in their hub until they resubmit.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="ink" size="sm" loading={pending} loadingLabel="Sending…" disabled={!note.trim()}>
@@ -95,9 +104,11 @@ export function ReviewControls({ artistId, artistName }: { artistId: number; art
         </>
       ) : (
         <>
-          <Button variant="confirm" size="sm" disabled={pending} onClick={() => setMode("approve")}>
-            Approve &amp; publish
-          </Button>
+          {canApprove && (
+            <Button variant="confirm" size="sm" disabled={pending} onClick={() => setMode("approve")}>
+              Approve &amp; publish
+            </Button>
+          )}
           <Button variant="secondary" size="sm" disabled={pending} onClick={() => { setMsg(null); setMode("changes"); }}>
             Request changes
           </Button>

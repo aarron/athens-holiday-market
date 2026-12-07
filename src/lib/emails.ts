@@ -214,7 +214,7 @@ export function artistLogisticsEmail(name: string, kind: ArtistLogisticsKind = "
       questions, please call or text ${escapeHtml(contact.name)} at
       <a href="tel:${tel}" style="color:#3f7d22;font-weight:700;text-decoration:none">${escapeHtml(contact.phone)}</a>.</p>`
       : `
-    <h1 style="margin:0 0 12px;font-size:23px">Getting ready for the market 🎪</h1>
+    <h1 style="margin:0 0 12px;font-size:23px">Getting ready for the market</h1>
     <p style="margin:0 0 14px;line-height:1.6">Hi ${escapeHtml(name)}, we can't wait to see you at the ${site.event.year}
       ${site.name}! Here's what you need for event day.</p>`;
   const inner = `${intro}

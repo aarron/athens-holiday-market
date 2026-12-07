@@ -156,5 +156,19 @@ See you there!
 
 ${signoff}`,
     },
+    {
+      id: "setup-correction",
+      name: "Correction: no tents",
+      subject: `A quick correction — ${site.name} ${year}`,
+      body: `Hi there,
+
+Our recent setup emails asked you to bring tent weights. That was our mistake, and we're sorry for the confusion. **Tents are not permitted at the market**, so please leave the tent and weights at home. Just bring your table and lighting.
+
+We're keeping an eye on the weather this week and hoping it clears up for ${day1.split(",")[0]} evening.
+
+See you soon!
+
+${signoff}`,
+    },
   ];
 }

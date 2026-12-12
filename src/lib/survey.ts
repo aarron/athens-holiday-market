@@ -161,7 +161,7 @@ export const SURVEY: Section[] = [
         id: "recommend",
         kind: "people",
         prompt: "Are there other artists we should invite to apply next year?",
-        hint: "Add as many as you like. A website or email helps us reach them, but just a name is fine.",
+        hint: "Add as many as you like. A website or email helps us reach them.",
         addLabel: "Add another artist",
       },
       { id: "anything_else", kind: "text", prompt: "Anything else you'd like to tell us?" },

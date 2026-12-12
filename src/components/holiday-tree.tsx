@@ -45,7 +45,61 @@ const SNOW: [number, number, number, number][] = [
   [22, 2.2, 9, -1], [48, 1.6, 7, -5], [70, 2.6, 11, -8], [96, 1.8, 8, -3],
   [124, 2.2, 10, -6], [150, 1.5, 7.5, -2], [178, 2.4, 9.5, -7], [204, 1.7, 8, -4],
   [228, 2.3, 10.5, -9], [252, 1.6, 7, -1.5], [276, 2.5, 9, -5.5], [300, 1.8, 8.5, -3.5],
+  [-6, 1.9, 9.5, -2.5], [322, 2.1, 8, -6.5],
 ];
+
+// Menorah: eight candles plus the raised shammash in the middle.
+const MX = 294; // center
+const ARM_Y = 212;
+const CANDLES = [-4, -3, -2, -1, 1, 2, 3, 4].map((k) => ({ x: MX + k * 7.5, top: ARM_Y - 11, k }));
+const SHAMMASH = { x: MX, top: ARM_Y - 23 };
+const LIGHT_ORDER = [SHAMMASH, ...[...CANDLES].sort((a, b) => b.x - a.x)];
+
+function Flame({ x, top, delay }: { x: number; top: number; delay: number }) {
+  return (
+    <g className="ahm-light" style={{ animationDelay: `${delay}s` }}>
+      <circle cx={x} cy={top - 5} r={6} fill="#f5b82e" opacity={0.25} />
+      <g className="ahm-flicker" style={{ animationDelay: `${(delay * 0.7) % 1.1}s` }}>
+        <path d={`M${x} ${top - 10} Q${x + 3.4} ${top - 4} ${x} ${top - 0.5} Q${x - 3.4} ${top - 4} ${x} ${top - 10}Z`} fill="var(--color-tangerine)" />
+        <path d={`M${x} ${top - 6} Q${x + 1.6} ${top - 2.8} ${x} ${top - 1} Q${x - 1.6} ${top - 2.8} ${x} ${top - 6}Z`} fill="#fff4c2" />
+      </g>
+    </g>
+  );
+}
+
+function Menorah() {
+  const gold = "#e5a11c";
+  return (
+    <g className="ahm-drop" style={{ animationDelay: "1.1s" }}>
+      <g transform={`translate(${MX} 240) scale(1.3) translate(${-MX} -240)`}>
+      {/* branches curve down into the stem */}
+      {[1, 2, 3, 4].map((k) => (
+        <path
+          key={k}
+          d={`M${MX - k * 7.5} ${ARM_Y} A${k * 7.5} ${k * 6.2} 0 0 0 ${MX + k * 7.5} ${ARM_Y}`}
+          fill="none"
+          stroke={gold}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+        />
+      ))}
+      <rect x={MX - 1.6} y={SHAMMASH.top + 12} width={3.2} height={238 - SHAMMASH.top - 12} fill={gold} />
+      <path d={`M${MX - 14} 240 Q${MX} 230 ${MX + 14} 240 Z`} fill={gold} />
+      {/* cups and candles, blue and white */}
+      {[...CANDLES, { ...SHAMMASH, k: 0 }].map((c) => (
+        <g key={c.k}>
+          <rect x={c.x - 2} y={c.top} width={4} height={11} rx={1} fill={c.k % 2 ? "var(--color-sky)" : "#fff"} stroke="var(--color-sky-deep)" strokeWidth={0.8} />
+          <rect x={c.x - 3.4} y={c.top + 10} width={6.8} height={2.6} rx={1} fill={gold} />
+        </g>
+      ))}
+      {/* candles light one by one, shammash first */}
+      {LIGHT_ORDER.map((c, i) => (
+        <Flame key={i} x={c.x} top={c.top} delay={1.9 + i * 0.16} />
+      ))}
+      </g>
+    </g>
+  );
+}
 
 const sparkle = (x: number, y: number, s: number) =>
   `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z`;
@@ -71,7 +125,7 @@ function Gift({
 
 export function HolidayTree({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 320 256" className={`overflow-visible ${className}`} aria-hidden focusable="false">
+    <svg viewBox="-20 0 360 256" className={`overflow-visible ${className}`} aria-hidden focusable="false">
       {/* falling snow, behind everything */}
       {SNOW.map(([x, r, dur, delay], i) => (
         <circle
@@ -87,9 +141,9 @@ export function HolidayTree({ className = "" }: { className?: string }) {
       ))}
 
       {/* snowy ground */}
-      <ellipse cx={160} cy={244} rx={128} ry={8} fill="var(--color-ink)" opacity={0.06} />
+      <ellipse cx={180} cy={244} rx={156} ry={8} fill="var(--color-ink)" opacity={0.06} />
       <path
-        d="M36 244 Q66 230 104 237 Q140 228 176 236 Q214 228 250 237 Q272 232 286 244 Z"
+        d="M24 244 Q60 230 104 237 Q140 228 176 236 Q214 228 252 237 Q296 226 336 244 Z"
         fill="var(--color-sky-soft)"
         stroke="#cfe8f5"
         strokeWidth={1.5}
@@ -191,6 +245,8 @@ export function HolidayTree({ className = "" }: { className?: string }) {
       <Gift x={186} y={214} w={38} h={26} body="var(--color-sky)" lid="var(--color-sky-deep)" ribbon="var(--color-poppy)" delay={0.6} />
       <Gift x={138} y={220} w={32} h={20} body="var(--color-tangerine)" lid="var(--color-tangerine-deep)" ribbon="var(--color-paper)" delay={0.75} />
       <Gift x={230} y={226} w={24} h={14} body="var(--color-poppy)" lid="var(--color-poppy-deep)" ribbon="var(--color-paper)" delay={0.9} />
+
+      <Menorah />
 
       {/* candy cane leaning on the big present */}
       <g className="ahm-drop" style={{ animationDelay: "1.05s" }}>

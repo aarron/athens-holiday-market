@@ -56,10 +56,7 @@ export function SurveyForm({
         <h1 className={titleCls}>Thanks for sharing!</h1>
         <div className="ahm-rise mt-10 rounded-2xl bg-white px-6 pb-10 pt-14 text-center shadow-[var(--shadow-card)] sm:px-10">
           <HolidayTree className="mx-auto w-full max-w-[340px]" />
-          <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-ink-soft">
-            Your answers are in, and they’ll help shape next year’s market.
-          </p>
-          <p className="mx-auto mt-4 max-w-md font-display text-xl font-bold text-ink">
+          <p className="mx-auto mt-6 max-w-md font-display text-xl font-bold text-ink">
             Happy holidays to you and yours. We hope to see you next year!
           </p>
           {!preview && (

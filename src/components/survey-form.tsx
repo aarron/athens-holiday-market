@@ -82,11 +82,6 @@ export function SurveyForm({
           you&apos;d like to change anything.
         </p>
       )}
-      {preview && (
-        <p className="mt-4 rounded-lg bg-cream px-4 py-3 text-sm font-semibold text-ink-soft">
-          Preview: answers here aren&apos;t saved.
-        </p>
-      )}
       <form
         noValidate
         onSubmit={(e) => {

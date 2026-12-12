@@ -48,9 +48,8 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
       <Flower size={44} color="var(--color-fuchsia)" />
       <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">{SURVEY_TITLE}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-        Thanks for being part of the {site.event.year} {site.name}. Tell us what worked and what
-        didn&apos;t, so next year is better for you and your customers. It takes about 5 minutes. Questions with a{" "}
-        <span className="text-poppy-deep">*</span> are required; skip anything else.
+        Thanks for being part of the {site.event.year} {site.name}! About 5 minutes.{" "}
+        <span className="text-poppy-deep">*</span> = required.
       </p>
       {existing && (
         <p className="mt-4 rounded-lg bg-fern-soft px-4 py-3 text-sm font-semibold text-fern-deeper">

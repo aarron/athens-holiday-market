@@ -11,12 +11,12 @@ type Resp = { applicationId: number; name: string; answers: Answers };
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 
-// Grid answer colors, best to worst; "Didn't use" stays neutral.
+// Grid answer colors, best to worst; "N/A" stays neutral.
 const GRID_TONE: Record<string, string> = {
   Good: "bg-fern-deep",
   OK: "bg-tangerine",
   Poor: "bg-poppy-deep",
-  "Didn't use": "bg-ink/15",
+  "N/A": "bg-ink/15",
 };
 
 export default async function SurveyResultsPage() {

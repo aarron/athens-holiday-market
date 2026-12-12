@@ -99,7 +99,7 @@ export const SURVEY: Section[] = [
         id: "ratings",
         kind: "grid",
         prompt: "How was each of these?",
-        options: ["Good", "OK", "Poor", "Didn't use"],
+        options: ["Good", "OK", "Poor", "N/A"],
         rows: [
           { id: "communication", label: "Communication before the event" },
           { id: "booth_space", label: "Your booth space" },

@@ -56,8 +56,7 @@ export function SurveyForm({
         <h1 className={titleCls}>Thanks for sharing!</h1>
         <div className="ahm-rise mt-10 rounded-2xl bg-white px-6 pb-10 pt-8 text-center shadow-[var(--shadow-card)] sm:px-10">
           <HolidayTree className="mx-auto w-full max-w-[300px]" />
-          <h2 className="mt-4 text-3xl font-extrabold">Thank you!</h2>
-          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-ink-soft">
+          <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-ink-soft">
             {preview
               ? "This was a preview, so nothing was saved."
               : "Your answers are in, and they’ll help shape next year’s market."}

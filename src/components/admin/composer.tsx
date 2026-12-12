@@ -95,7 +95,7 @@ export function Composer({
     const sample = (body || "_Your message will appear here…_")
       .replace(/\{\{\s*first_name\s*\}\}/gi, "Friend")
       .replace(/\{\{\s*name\s*\}\}/gi, "Friend")
-      .replace(/\{\{\s*survey_link\s*\}\}/gi, `/survey/preview`);
+      .replace(/\{\{\s*survey_link\s*\}\}/gi, `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.athensholidaymarket.com"}/survey/preview`);
     return emailShell(renderMarkdown(sample));
   }, [body]);
 

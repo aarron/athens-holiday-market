@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { applications, surveyResponses } from "@/db/schema";
 import { Flower } from "@/components/brand";
 import { SurveyForm } from "@/components/survey-form";
-import { SURVEY_KEY, SURVEY_TITLE, type Answers } from "@/lib/survey";
+import { SURVEY_KEY, type Answers } from "@/lib/survey";
 import { verifySurveyToken } from "@/lib/survey-token";
 import { site } from "@/lib/site";
 
@@ -44,29 +44,13 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
     : null;
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-20 pt-24 sm:pt-28">
-      <h1 className="text-4xl font-extrabold sm:text-5xl">{SURVEY_TITLE}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-        Thank you for being part of the {site.event.year} {site.name}. Your feedback will help us make the
-        market even better.
-      </p>
-      {existing && (
-        <p className="mt-4 rounded-lg bg-fern-soft px-4 py-3 text-sm font-semibold text-fern-deeper">
-          You&apos;ve already answered. Your answers are filled in below if you&apos;d like to change anything.
-        </p>
-      )}
-      {preview && (
-        <p className="mt-4 rounded-lg bg-cream px-4 py-3 text-sm font-semibold text-ink-soft">
-          Preview: answers here aren&apos;t saved.
-        </p>
-      )}
-      <div className="mt-10">
-        <SurveyForm
-          token={token}
-          initial={(existing?.answers as Answers | undefined) ?? null}
-          preview={preview}
-        />
-      </div>
+    <div className="mx-auto max-w-2xl px-5 pb-20 pt-32 sm:pt-40">
+      <SurveyForm
+        token={token}
+        initial={(existing?.answers as Answers | undefined) ?? null}
+        preview={preview}
+        intro={`Thank you for being part of the ${site.event.year} ${site.name}. Your feedback will help us make the market even better.`}
+      />
     </div>
   );
 }

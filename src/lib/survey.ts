@@ -7,7 +7,7 @@
  */
 
 export const SURVEY_KEY = "2026-artists";
-export const SURVEY_TITLE = "How did the market go?";
+export const SURVEY_TITLE = "We\u2019d love your feedback.";
 
 export type Question =
   | {

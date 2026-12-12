@@ -61,7 +61,7 @@ export function SurveyForm({
               ? "This was a preview, so nothing was saved."
               : "Your answers are in, and they’ll help shape next year’s market."}
           </p>
-          <p className="mx-auto mt-4 max-w-md font-display text-xl font-bold text-fuchsia-deep">
+          <p className="mx-auto mt-4 max-w-md font-display text-xl font-bold text-poppy-deep">
             Happy holidays to you and yours. We hope to see you next year!
           </p>
           {!preview && (

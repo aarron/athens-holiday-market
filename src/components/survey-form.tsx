@@ -16,12 +16,10 @@ const fieldCls =
 
 export function SurveyForm({
   token,
-  firstName,
   initial,
   preview,
 }: {
   token: string;
-  firstName: string;
   initial: Answers | null;
   preview: boolean;
 }) {
@@ -41,7 +39,7 @@ export function SurveyForm({
   if (done) {
     return (
       <div className="rounded-2xl bg-white p-8 text-center shadow-[var(--shadow-card)] sm:p-10">
-        <h2 className="text-2xl font-extrabold">Thank you, {firstName}!</h2>
+        <h2 className="text-2xl font-extrabold">Thank you!</h2>
         <p className="mt-3 text-lg text-ink-soft">
           {preview
             ? "This was a preview, so nothing was saved."

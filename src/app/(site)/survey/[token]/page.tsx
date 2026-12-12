@@ -42,14 +42,13 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
         columns: { answers: true },
       })
     : null;
-  const firstName = (app?.name ?? "Friend").trim().split(/\s+/)[0];
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
       <Flower size={44} color="var(--color-fuchsia)" />
       <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">{SURVEY_TITLE}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-        Thanks for being part of the {site.event.year} {site.name}, {firstName}. Tell us what worked and what
+        Thanks for being part of the {site.event.year} {site.name}. Tell us what worked and what
         didn&apos;t, so next year is better for you and your customers. It takes about 5 minutes. Questions with a{" "}
         <span className="text-poppy-deep">*</span> are required; skip anything else.
       </p>
@@ -66,7 +65,6 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
       <div className="mt-10">
         <SurveyForm
           token={token}
-          firstName={firstName}
           initial={(existing?.answers as Answers | undefined) ?? null}
           preview={preview}
         />

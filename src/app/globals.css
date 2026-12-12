@@ -177,9 +177,75 @@
 .ahm-marquee { animation: ahm-marquee 120s linear infinite; }
 .ahm-marquee-group:hover .ahm-marquee { animation-play-state: paused; }
 
+/* Survey thank-you tree: twinkling lights and a glowing star */
+@keyframes ahm-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.ahm-twinkle { animation: ahm-twinkle 2.4s ease-in-out infinite; }
+@keyframes ahm-glow {
+  0%, 100% { opacity: 0.22; transform: scale(0.9); }
+  50% { opacity: 0.5; transform: scale(1.15); }
+}
+.ahm-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ahm-glow 3s ease-in-out 1.1s infinite both;
+}
+/* Entrance: tree springs up, presents drop with a bounce, star spins on and bursts. */
+@keyframes ahm-tree-grow {
+  from { opacity: 0; transform: scale(0.4, 0.2); }
+  60% { opacity: 1; transform: scale(1.04, 1.06); }
+  to { opacity: 1; transform: none; }
+}
+.ahm-tree-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ahm-tree-grow 0.8s var(--ease-out-expo) both;
+}
+@keyframes ahm-drop {
+  0% { opacity: 0; transform: translateY(-70px); }
+  55% { opacity: 1; transform: translateY(0); }
+  72% { transform: translateY(-9px); }
+  86% { transform: translateY(0); }
+  93% { transform: translateY(-3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.ahm-drop { animation: ahm-drop 0.8s ease-in both; }
+@keyframes ahm-star-in {
+  from { opacity: 0; transform: scale(0) rotate(-200deg); }
+  70% { opacity: 1; transform: scale(1.3) rotate(15deg); }
+  to { opacity: 1; transform: none; }
+}
+.ahm-star-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ahm-star-in 0.7s var(--ease-out-expo) 0.55s both;
+}
+@keyframes ahm-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+.ahm-burst { opacity: 0; animation: ahm-burst 0.9s ease-out 0.95s both; }
+@keyframes ahm-snow {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(8px, 135px); }
+  90% { opacity: 1; }
+  100% { transform: translate(-4px, 262px); opacity: 0; }
+}
+.ahm-snow { animation: ahm-snow 9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ahm-snow { display: none; }
+}
+
 /* Footer "Reduce motion" toggle — freezes the looping CSS animations in place
    (the snow canvas and hero video are paused from JS via the same preference). */
 html[data-motion="off"] .ahm-marquee,
+html[data-motion="off"] .ahm-twinkle,
+html[data-motion="off"] .ahm-snow,
+html[data-motion="off"] .ahm-glow,
 html[data-motion="off"] .ahm-spin { animation-play-state: paused !important; }
 
 /* ── Split-flap countdown digit (Solari board) ── */

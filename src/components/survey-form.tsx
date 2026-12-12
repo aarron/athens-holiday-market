@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { submitSurvey } from "@/lib/survey-actions";
 import { SURVEY, asksFollowUp, type Answers, type Person, type Question } from "@/lib/survey";
 import { Button } from "@/components/ui/button";
+import { HolidayTree } from "@/components/holiday-tree";
 import { StatusMessage } from "@/components/ui/status-message";
 
 const pillBase =
@@ -38,13 +39,20 @@ export function SurveyForm({
 
   if (done) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center shadow-[var(--shadow-card)] sm:p-10">
-        <h2 className="text-2xl font-extrabold">Thank you!</h2>
-        <p className="mt-3 text-lg text-ink-soft">
+      <div className="ahm-rise rounded-2xl bg-white px-6 pb-10 pt-8 text-center shadow-[var(--shadow-card)] sm:px-10">
+        <HolidayTree className="mx-auto w-full max-w-[300px]" />
+        <h2 className="mt-4 text-3xl font-extrabold">Thank you!</h2>
+        <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-ink-soft">
           {preview
             ? "This was a preview, so nothing was saved."
-            : "Your answers are in. They'll shape next year's market. You can come back to this link to change them any time."}
+            : "Your answers are in, and they’ll help shape next year’s market."}
         </p>
+        <p className="mx-auto mt-4 max-w-md font-display text-xl font-bold text-fuchsia-deep">
+          Happy holidays to you and yours. We hope to see you next year!
+        </p>
+        {!preview && (
+          <p className="mt-6 text-sm text-ink-soft">Need to change something? Just open your link again.</p>
+        )}
       </div>
     );
   }

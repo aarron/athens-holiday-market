@@ -44,9 +44,8 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
     : null;
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
-      <Flower size={44} color="var(--color-fuchsia)" />
-      <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">{SURVEY_TITLE}</h1>
+    <div className="mx-auto max-w-2xl px-5 pb-20 pt-24 sm:pt-28">
+      <h1 className="text-4xl font-extrabold sm:text-5xl">{SURVEY_TITLE}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">
         Thank you for being part of the {site.event.year} {site.name}. Your feedback will help us make the
         market even better.

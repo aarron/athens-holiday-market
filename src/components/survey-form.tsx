@@ -69,9 +69,16 @@ export function SurveyForm({
     >
       {SURVEY.map((section, si) => (
         <section key={section.title} className="rounded-2xl bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
-          <p className="font-display text-xs font-bold uppercase tracking-wide text-fern-deep">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="font-display text-xs font-bold uppercase tracking-wide text-fern-deep">
             {si + 1} of {SURVEY.length}
           </p>
+            {si === 0 && (
+              <p className="text-xs text-ink-soft">
+                <span className="text-poppy-deep">*</span> Required
+              </p>
+            )}
+          </div>
           <h2 className="mt-1 text-xl font-extrabold">{section.title}</h2>
           {section.intro && <p className="mt-1 text-ink-soft">{section.intro}</p>}
           <div className="mt-5 divide-y divide-ink/10">

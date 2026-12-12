@@ -4,23 +4,30 @@ import { requireArtistAccess } from "@/lib/admin-auth";
 import { isStaff } from "@/lib/roles";
 import { isNonprofitMedium } from "@/lib/nonprofit";
 import { db } from "@/db";
-import { artists } from "@/db/schema";
+import { applications, artists } from "@/db/schema";
 import { site } from "@/lib/site";
 import { ArtistEditor } from "@/components/artist/artist-editor";
 import { SharePanel } from "@/components/artist/share-panel";
 import { ExternalIcon } from "@/components/icons";
 import { EventDayEssentials } from "@/components/artist/event-day-essentials";
+import { TextUpdates } from "@/components/artist/text-updates";
 import { socialLabel, socialPhotoUrl } from "@/lib/social-photos";
 
 export const metadata: Metadata = { title: "Your page", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function ArtistPortalPage() {
-  const { user, artist: base } = await requireArtistAccess();
-  const artist = await db.query.artists.findFirst({
-    where: eq(artists.id, base.id),
-    with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
-  });
+  const { user, artist: base, applicationId } = await requireArtistAccess();
+  const [artist, app] = await Promise.all([
+    db.query.artists.findFirst({
+      where: eq(artists.id, base.id),
+      with: { photos: { orderBy: (p, { asc }) => [asc(p.position)] } },
+    }),
+    db.query.applications.findFirst({
+      where: eq(applications.id, applicationId),
+      columns: { phone: true, smsConsent: true },
+    }),
+  ]);
 
   if (!artist) {
     return (
@@ -91,6 +98,9 @@ export default async function ArtistPortalPage() {
 
       {/* Event-day essentials */}
       <EventDayEssentials />
+
+      {/* Event-day texts: opt in or out (same consent wording as the application) */}
+      <TextUpdates initialConsent={app?.smsConsent ?? false} initialPhone={app?.phone ?? null} />
 
       {/* Share your work */}
       {canShare && (

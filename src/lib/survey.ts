@@ -120,7 +120,6 @@ export const SURVEY: Section[] = [
   },
   {
     title: "Getting the word out",
-    intro: "Both of these were new this year.",
     questions: [
       {
         id: "shared_images",

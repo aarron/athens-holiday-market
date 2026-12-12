@@ -51,6 +51,7 @@ export const prospectSourceEnum = pgEnum("prospect_source", [
   "import", // seeded from the research spreadsheet
   "auto_scout", // found by the research agent
   "manual", // added by hand in the admin
+  "recommended", // suggested by a participating artist in the post-market survey
 ]);
 
 /** Delivery lifecycle of a prospect's invitation email, mirrored from the

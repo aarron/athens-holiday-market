@@ -23,7 +23,11 @@ export type Question =
   | { id: string; kind: "multi"; prompt: string; options: string[]; hint?: string }
   | { id: string; kind: "stars"; prompt: string; required?: boolean; low: string; high: string }
   | { id: string; kind: "grid"; prompt: string; rows: { id: string; label: string }[]; options: string[] }
-  | { id: string; kind: "text"; prompt: string; placeholder?: string; required?: boolean };
+  | { id: string; kind: "text"; prompt: string; placeholder?: string; required?: boolean }
+  | { id: string; kind: "people"; prompt: string; hint?: string; addLabel: string };
+
+/** One recommended artist from a "people" question. Only the name is required. */
+export type Person = { name: string; website?: string; email?: string };
 
 export type Section = { title: string; intro?: string; questions: Question[] };
 
@@ -155,9 +159,10 @@ export const SURVEY: Section[] = [
       { id: "change", kind: "text", prompt: "What's one thing we should change for next year?" },
       {
         id: "recommend",
-        kind: "text",
+        kind: "people",
         prompt: "Are there other artists we should invite to apply next year?",
-        placeholder: "Their name, plus an email or website if you have one",
+        hint: "Add as many as you like. A website or email helps us reach them, but just a name is fine.",
+        addLabel: "Add another artist",
       },
       { id: "anything_else", kind: "text", prompt: "Anything else you'd like to tell us?" },
     ],
@@ -171,9 +176,27 @@ export function asksFollowUp(q: { followUp?: string; followUpWhen?: string[] }, 
 
 export const QUESTIONS = SURVEY.flatMap((s) => s.questions);
 
-export type Answers = Record<string, string | string[] | Record<string, string>>;
+export type Answers = Record<string, string | string[] | Record<string, string> | Person[]>;
 
 const MAX_TEXT = 4000;
+const MAX_PEOPLE = 25;
+
+/** Rows with a name, trimmed and capped; website and email kept only when given. */
+export function cleanPeople(v: unknown): Person[] {
+  if (!Array.isArray(v)) return [];
+  const out: Person[] = [];
+  for (const row of v.slice(0, MAX_PEOPLE)) {
+    if (!row || typeof row !== "object") continue;
+    const r = row as Record<string, unknown>;
+    const str = (x: unknown, n: number) => (typeof x === "string" ? x.trim().slice(0, n) : "");
+    const name = str(r.name, 200);
+    if (!name) continue;
+    const website = str(r.website, 500);
+    const email = str(r.email, 254);
+    out.push({ name, ...(website && { website }), ...(email && { email }) });
+  }
+  return out;
+}
 
 /**
  * Keep only answers that match the survey (known ids, offered choices, capped
@@ -205,6 +228,9 @@ export function cleanAnswers(raw: unknown): { answers: Answers } | { missing: st
         }
         if (Object.keys(row).length) out[q.id] = row;
       }
+    } else if (q.kind === "people") {
+      const people = cleanPeople(v);
+      if (people.length) out[q.id] = people;
     } else if (q.kind === "text") {
       if (typeof v === "string" && v.trim()) out[q.id] = v.trim().slice(0, MAX_TEXT);
     }

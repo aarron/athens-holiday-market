@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { submitSurvey } from "@/lib/survey-actions";
-import { SURVEY, asksFollowUp, type Answers, type Question } from "@/lib/survey";
+import { SURVEY, asksFollowUp, type Answers, type Person, type Question } from "@/lib/survey";
 import { Button } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 
@@ -117,6 +117,85 @@ function QuestionField({
   set: (id: string, v: Answers[string] | undefined) => void;
 }) {
   const labelId = `q-${q.id}`;
+
+  if (q.kind === "people") {
+    const saved = (answers[q.id] as Person[] | undefined) ?? [];
+    const rows: Person[] = saved.length ? saved : [{ name: "" }];
+    const update = (i: number, patch: Partial<Person>) =>
+      set(q.id, rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+    const inputCls = fieldCls.replace("mt-3 ", "mt-1 ");
+    return (
+      <fieldset>
+        <legend>
+          <Prompt q={q} />
+        </legend>
+        {q.hint && <p className="mt-0.5 text-sm text-ink-soft">{q.hint}</p>}
+        <ul className="mt-3 space-y-3">
+          {rows.map((r, i) => (
+            <li key={i} className="border-t border-ink/10 pt-3 first:border-t-0 first:pt-0">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">Artist {i + 1}</span>
+                {rows.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => set(q.id, rows.filter((_, j) => j !== i))}
+                    className="text-xs font-semibold text-ink-soft underline hover:text-poppy-deep"
+                    aria-label={`Remove artist ${i + 1}`}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                <label className="text-sm font-semibold">
+                  Name
+                  <input
+                    value={r.name}
+                    maxLength={200}
+                    onChange={(e) => update(i, { name: e.target.value })}
+                    className={inputCls}
+                    autoComplete="off"
+                  />
+                </label>
+                <label className="text-sm font-semibold">
+                  Website <span className="font-normal text-ink-soft">(optional)</span>
+                  <input
+                    value={r.website ?? ""}
+                    maxLength={500}
+                    inputMode="url"
+                    placeholder="site or Instagram"
+                    onChange={(e) => update(i, { website: e.target.value })}
+                    className={inputCls}
+                    autoComplete="off"
+                  />
+                </label>
+                <label className="text-sm font-semibold">
+                  Email <span className="font-normal text-ink-soft">(optional)</span>
+                  <input
+                    type="email"
+                    value={r.email ?? ""}
+                    maxLength={254}
+                    onChange={(e) => update(i, { email: e.target.value })}
+                    className={inputCls}
+                    autoComplete="off"
+                  />
+                </label>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {rows.length < 25 && (
+          <button
+            type="button"
+            onClick={() => set(q.id, [...rows, { name: "" }])}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/30 px-4 py-2 text-sm font-semibold text-ink-soft transition-colors hover:border-fern-deep hover:text-fern-deeper"
+          >
+            <span aria-hidden className="text-base leading-none">+</span> {q.addLabel}
+          </button>
+        )}
+      </fieldset>
+    );
+  }
 
   if (q.kind === "text") {
     return (

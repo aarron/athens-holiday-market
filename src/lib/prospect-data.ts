@@ -1,9 +1,10 @@
 import "server-only";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { prospects, prospectImages, prospectBatches } from "@/db/schema";
 import { siteScreenshotUrl } from "@/lib/prospects";
 import { currentCategory } from "@/lib/mediums";
+import { RECOMMENDED_MARK } from "@/lib/survey-recommendations";
 
 export type ProspectStatus = "new" | "shortlisted" | "maybe" | "passed";
 
@@ -29,6 +30,12 @@ export type ProspectCard = {
   sitePreview: string | null;
 };
 
+/** Suggested by an artist in the survey: added that way, or an existing prospect they named. */
+const recommendedWhere = or(
+  eq(prospects.source, "recommended"),
+  sql`position(${RECOMMENDED_MARK} in coalesce(${prospects.notes}, '')) > 0`,
+)!;
+
 /** Count of prospects in each triage state for the active cycle. */
 export async function getProspectSummary(cycleId: number) {
   const rows = await db
@@ -43,7 +50,11 @@ export async function getProspectSummary(cycleId: number) {
     .select({ n: sql<number>`count(*)::int` })
     .from(prospects)
     .where(and(eq(prospects.cycleId, cycleId), sql`${prospects.invitedAt} is not null`));
-  return { ...by, total, invited: invited[0]?.n ?? 0 };
+  const recommended = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(prospects)
+    .where(and(eq(prospects.cycleId, cycleId), recommendedWhere));
+  return { ...by, total, invited: invited[0]?.n ?? 0, recommended: recommended[0]?.n ?? 0 };
 }
 
 export type ResearchBatchRow = {
@@ -79,10 +90,11 @@ export async function listResearchBatches(cycleId: number, limit = 5): Promise<R
 /** Prospects for a cycle, newest first, each with its ordered image URLs. */
 export async function listProspects(
   cycleId: number,
-  opts: { status?: ProspectStatus } = {},
+  opts: { status?: ProspectStatus; source?: "recommended" } = {},
 ): Promise<ProspectCard[]> {
   const conds = [eq(prospects.cycleId, cycleId)];
   if (opts.status) conds.push(eq(prospects.status, opts.status));
+  if (opts.source) conds.push(recommendedWhere);
 
   const rows = await db.query.prospects.findMany({
     where: and(...conds),

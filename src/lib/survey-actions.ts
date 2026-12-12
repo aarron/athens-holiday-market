@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { surveyResponses } from "@/db/schema";
-import { cleanAnswers, SURVEY_KEY } from "@/lib/survey";
+import { cleanAnswers, SURVEY_KEY, type Person } from "@/lib/survey";
+import { addSurveyRecommendations } from "@/lib/survey-recommendations";
 import { verifySurveyToken } from "@/lib/survey-token";
 
 /** Save (or update) one artist's survey answers. The token is the only auth. */
@@ -23,6 +24,13 @@ export async function submitSurvey(token: string, raw: unknown) {
       target: [surveyResponses.surveyKey, surveyResponses.applicationId],
       set: { answers: cleaned.answers, updatedAt: now },
     });
+  // Recommended artists go to Scouting. A failure here mustn't lose the answers.
+  try {
+    await addSurveyRecommendations(applicationId, (cleaned.answers.recommend as Person[] | undefined) ?? []);
+  } catch (e) {
+    console.error("survey: couldn't add recommendations to Scouting", e);
+  }
   revalidatePath("/admin/survey");
+  revalidatePath("/admin/prospects");
   return { ok: true as const };
 }

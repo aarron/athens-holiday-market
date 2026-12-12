@@ -1,4 +1,4 @@
-import { SURVEY, type Answers } from "@/lib/survey";
+import { SURVEY, type Answers, type Person } from "@/lib/survey";
 
 /**
  * One artist's survey answers, question by question, for their application
@@ -14,7 +14,20 @@ export function SurveyAnswers({ answers }: { answers: Answers }) {
             const note = answers[`${q.id}_note`] as string | undefined;
             if (v === undefined && !note) return null;
             let shown: React.ReactNode;
-            if (q.kind === "stars") shown = `${"★".repeat(Number(v))}${"☆".repeat(5 - Number(v))}`;
+            if (q.kind === "people")
+              shown = (
+                <ul className="mt-1 space-y-0.5 text-sm font-normal">
+                  {(v as Person[]).map((p, i) => (
+                    <li key={i}>
+                      <span className="font-semibold">{p.name}</span>
+                      {[p.website, p.email].filter(Boolean).map((x) => (
+                        <span key={x} className="text-ink-soft"> · {x}</span>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              );
+            else if (q.kind === "stars") shown = `${"★".repeat(Number(v))}${"☆".repeat(5 - Number(v))}`;
             else if (q.kind === "multi") shown = (v as string[]).join(", ");
             else if (q.kind === "grid") {
               const g = v as Record<string, string>;

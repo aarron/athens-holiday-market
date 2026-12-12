@@ -77,25 +77,30 @@ export default async function ProspectsPage({
 
   // Default view is the "To review" inbox — the pile of untriaged prospects that
   // shrinks as you work. Explicit ?status=all shows everything.
-  const view: ProspectStatus | "all" =
-    status === "all"
-      ? "all"
+  const view: ProspectStatus | "all" | "recommended" =
+    status === "all" || status === "recommended"
+      ? status
       : (["new", "shortlisted", "maybe", "passed"] as ProspectStatus[]).find((s) => s === status) ??
         "new";
   const [summary, cards, batches, invCounts, inviteRecipients] = await Promise.all([
     getProspectSummary(cycle.id),
-    listProspects(cycle.id, view === "all" ? {} : { status: view }),
+    listProspects(
+      cycle.id,
+      view === "all" ? {} : view === "recommended" ? { source: "recommended" } : { status: view },
+    ),
     listResearchBatches(cycle.id),
     inviteCounts(cycle.id),
     listInvitableProspects(cycle.id),
   ]);
   const invitePreview = inviteEmailHtml({ name: "there", token: "preview" });
 
-  const filters: { key: ProspectStatus | "all"; label: string; n: number; accent: string }[] = [
+  const filters: { key: ProspectStatus | "all" | "recommended"; label: string; n: number; accent: string }[] = [
     { key: "new", label: "To review", n: summary.new, accent: "var(--color-sky-deep)" },
     { key: "shortlisted", label: "Invite", n: summary.shortlisted, accent: "var(--color-fern-deep)" },
     { key: "maybe", label: "Maybe", n: summary.maybe, accent: "var(--color-tangerine-deep)" },
     { key: "passed", label: "Ignore", n: summary.passed, accent: "var(--color-ink-soft)" },
+    // Suggested by artists in the post-market survey, whatever their triage state.
+    { key: "recommended", label: "Recommended", n: summary.recommended, accent: "var(--color-fuchsia-deep)" },
     { key: "all", label: "All", n: summary.total, accent: "var(--color-ink)" },
   ];
 
@@ -123,7 +128,7 @@ export default async function ProspectsPage({
           two ways prospects come in and go out — auto-scout and invitations. */}
       <section className="divide-y divide-ink/10 rounded-xl bg-white shadow-[var(--shadow-card)]">
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[5fr_1fr] lg:gap-0">
-          <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
+          <div className="grid grid-cols-3 gap-4 sm:grid-cols-6">
             {filters.map((f) => (
               <Stat
                 key={f.key}
@@ -159,7 +164,7 @@ export default async function ProspectsPage({
           </p>
         </div>
       ) : (
-        <ProspectGrid cards={cards} viewStatus={view} />
+        <ProspectGrid cards={cards} viewStatus={view === "recommended" ? "all" : view} />
       )}
     </div>
   );

@@ -9,10 +9,12 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { resend, EMAIL_FROM } from "@/lib/resend-client";
 import { emailShell, renderMarkdown } from "@/lib/email-shell";
 import { segmentRecipients } from "@/lib/broadcast-data";
+import { SURVEY_PREVIEW_URL } from "@/lib/survey-token";
+import { surveyLinkForEmail, usesSurveyLink } from "@/lib/survey-links";
 import { deliverBroadcast, personalize, unsubUrl, unsubApi } from "@/lib/broadcast-send";
 import { logAdminEvent } from "@/lib/audit";
 
-const SEGMENT_VALUES = ["all", "artists", "non_artists", "accepted", "waitlisted", "applicants"] as const;
+const SEGMENT_VALUES = ["all", "artists", "non_artists", "accepted", "waitlisted", "applicants", "survey_pending"] as const;
 
 const composeSchema = z.object({
   // Optional internal label (e.g. "2026 Acceptance email"); blank → stored null.
@@ -61,7 +63,7 @@ export async function sendTestEmail(input: { subject: string; body: string; to?:
   const recipients = [...new Set((parsed.data.to ?? []).map((e) => e.toLowerCase()))];
   const to = recipients.length ? recipients : [admin.email];
 
-  const html = emailShell(renderMarkdown(personalize(parsed.data.body, admin.name)), {
+  const html = emailShell(renderMarkdown(personalize(parsed.data.body, admin.name, { surveyLink: SURVEY_PREVIEW_URL })), {
     unsubscribeUrl: unsubUrl("preview"),
   });
   try {
@@ -214,7 +216,8 @@ export async function resendBroadcastToOne(input: z.input<typeof resendOneSchema
   const toName = name || sub?.name || null;
   const token = sub?.unsubscribeToken ?? "preview";
 
-  const html = emailShell(renderMarkdown(personalize(bc.body, toName)), {
+  const surveyLink = usesSurveyLink(bc.body) ? await surveyLinkForEmail(email) : undefined;
+  const html = emailShell(renderMarkdown(personalize(bc.body, toName, { surveyLink })), {
     unsubscribeUrl: unsubUrl(token),
   });
   try {
@@ -295,7 +298,8 @@ export async function resendBroadcastToMany(input: z.input<typeof resendManySche
       where: eq(sql`lower(${subscribers.email})`, email),
     });
     const token = sub?.unsubscribeToken ?? "preview";
-    const html = emailShell(renderMarkdown(personalize(bc.body, sub?.name ?? null)), {
+    const surveyLink = usesSurveyLink(bc.body) ? await surveyLinkForEmail(email) : undefined;
+    const html = emailShell(renderMarkdown(personalize(bc.body, sub?.name ?? null, { surveyLink })), {
       unsubscribeUrl: unsubUrl(token),
     });
     try {

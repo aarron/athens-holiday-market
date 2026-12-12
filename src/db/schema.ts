@@ -295,6 +295,8 @@ export const broadcastSegmentEnum = pgEnum("broadcast_segment", [
   "accepted",
   "waitlisted",
   "applicants",
+  // Accepted this year and no survey answers yet (lib/survey.ts).
+  "survey_pending",
 ]);
 export const broadcastStatusEnum = pgEnum("broadcast_status", [
   "draft",
@@ -563,3 +565,21 @@ export const artistsRelations = relations(artists, ({ one, many }) => ({
 export const artistPhotosRelations = relations(artistPhotos, ({ one }) => ({
   artist: one(artists, { fields: [artistPhotos.artistId], references: [artists.id] }),
 }));
+
+/* --------------------------------------------------------- survey answers */
+/** One artist's answers to a survey (see lib/survey.ts). Re-submitting the
+ *  same survey updates the row, so an artist can revise their answers. */
+export const surveyResponses = pgTable(
+  "survey_responses",
+  {
+    id: serial("id").primaryKey(),
+    surveyKey: text("survey_key").notNull(),
+    applicationId: integer("application_id")
+      .notNull()
+      .references(() => applications.id, { onDelete: "cascade" }),
+    answers: jsonb("answers").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("survey_responses_key_app_idx").on(t.surveyKey, t.applicationId)],
+);

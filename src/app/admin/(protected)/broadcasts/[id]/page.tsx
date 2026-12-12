@@ -16,6 +16,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   accepted: "Accepted artists",
   waitlisted: "Waitlisted",
   applicants: "All applicants",
+  survey_pending: "Accepted, haven’t answered the survey",
 };
 
 export default async function BroadcastDetail({ params }: { params: Promise<{ id: string }> }) {

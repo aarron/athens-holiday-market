@@ -1,7 +1,8 @@
 import "server-only";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { subscribers, broadcasts, broadcastRecipients, applications, cycles, textSends } from "@/db/schema";
+import { subscribers, broadcasts, broadcastRecipients, applications, cycles, textSends, surveyResponses } from "@/db/schema";
+import { SURVEY_KEY } from "@/lib/survey";
 
 export type Segment =
   | "all"
@@ -9,7 +10,8 @@ export type Segment =
   | "non_artists"
   | "accepted"
   | "waitlisted"
-  | "applicants";
+  | "applicants"
+  | "survey_pending";
 
 export const SEGMENTS: { value: Segment; label: string; group: "list" | "cycle" }[] = [
   { value: "all", label: "Everyone", group: "list" },
@@ -18,9 +20,10 @@ export const SEGMENTS: { value: Segment; label: string; group: "list" | "cycle" 
   { value: "accepted", label: "Accepted artists (this year)", group: "cycle" },
   { value: "waitlisted", label: "Waitlisted (this year)", group: "cycle" },
   { value: "applicants", label: "All applicants (this year)", group: "cycle" },
+  { value: "survey_pending", label: "Accepted, haven't answered the survey", group: "cycle" },
 ];
 
-const CYCLE_SEGMENTS = new Set<string>(["accepted", "waitlisted", "applicants"]);
+const CYCLE_SEGMENTS = new Set<string>(["accepted", "waitlisted", "applicants", "survey_pending"]);
 
 /** Subscriber-list filter for a segment — always excludes unsubscribed. */
 export function segmentWhere(segment: string) {
@@ -37,10 +40,16 @@ export async function segmentRecipients(segment: string) {
     const cycle = await db.query.cycles.findFirst({ where: eq(cycles.isActive, true) });
     if (!cycle) return [];
     const conds = [eq(applications.cycleId, cycle.id)];
-    if (segment === "accepted") conds.push(eq(applications.status, "accepted"));
+    if (segment === "accepted" || segment === "survey_pending") conds.push(eq(applications.status, "accepted"));
+    if (segment === "survey_pending") {
+      conds.push(
+        sql`not exists (select 1 from ${surveyResponses} where ${surveyResponses.applicationId} = ${applications.id} and ${surveyResponses.surveyKey} = ${SURVEY_KEY})`,
+      );
+    }
     if (segment === "waitlisted") conds.push(eq(applications.status, "waitlisted"));
     const rows = await db
       .select({
+        applicationId: applications.id,
         email: applications.email,
         name: applications.name,
         token: subscribers.unsubscribeToken,
@@ -56,9 +65,9 @@ export async function segmentRecipients(segment: string) {
         seen.add(e);
         return true;
       })
-      .map((r) => ({ email: r.email, name: r.name, token: r.token ?? "" }));
+      .map((r) => ({ email: r.email, name: r.name, token: r.token ?? "", applicationId: r.applicationId as number | null }));
   }
-  return db
+  const rows = await db
     .select({
       email: subscribers.email,
       name: subscribers.name,
@@ -66,6 +75,7 @@ export async function segmentRecipients(segment: string) {
     })
     .from(subscribers)
     .where(segmentWhere(segment));
+  return rows.map((r) => ({ ...r, applicationId: null as number | null }));
 }
 
 export async function countForSegment(value: Segment): Promise<number> {

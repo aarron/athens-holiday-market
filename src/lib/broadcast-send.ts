@@ -7,6 +7,7 @@ import { emailShell, renderMarkdown } from "@/lib/email-shell";
 import { segmentRecipients } from "@/lib/broadcast-data";
 import { publicEnv } from "@/lib/env";
 import { chunk, personalize } from "@/lib/send-util";
+import { SURVEY_PREVIEW_URL, surveyUrl } from "@/lib/survey-token";
 
 export const unsubUrl = (token: string) => `${publicEnv.siteUrl}/unsubscribe?token=${token}`;
 export const unsubApi = (token: string) => `${publicEnv.siteUrl}/api/unsubscribe?token=${token}`;
@@ -44,7 +45,14 @@ export async function deliverBroadcast(bc: {
       from: EMAIL_FROM,
       to: r.email,
       subject: bc.subject,
-      html: emailShell(renderMarkdown(personalize(bc.body, r.name)), { unsubscribeUrl: unsubUrl(r.token) }),
+      html: emailShell(
+        renderMarkdown(
+          personalize(bc.body, r.name, {
+            surveyLink: r.applicationId ? surveyUrl(r.applicationId) : SURVEY_PREVIEW_URL,
+          }),
+        ),
+        { unsubscribeUrl: unsubUrl(r.token) },
+      ),
       headers: {
         "List-Unsubscribe": `<${unsubApi(r.token)}>`,
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",

@@ -7,10 +7,13 @@ export function chunk<T>(arr: T[], n: number): T[][] {
   return out;
 }
 
-/** Fill `{{first_name}}` / `{{name}}` placeholders in a message body. */
-export function personalize(body: string, name: string | null): string {
+/** Fill `{{first_name}}` / `{{name}}` placeholders in a message body, plus
+ *  `{{survey_link}}` when the caller supplies that recipient's link. */
+export function personalize(body: string, name: string | null, vars: { surveyLink?: string } = {}): string {
   const first = (name || "").trim().split(/\s+/)[0] || "there";
-  return body
+  let out = body
     .replace(/\{\{\s*first_name\s*\}\}/gi, first)
     .replace(/\{\{\s*name\s*\}\}/gi, name || "there");
+  if (vars.surveyLink) out = out.replace(/\{\{\s*survey_link\s*\}\}/gi, vars.surveyLink);
+  return out;
 }

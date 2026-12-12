@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 import { ArrowRightIcon, ClockIcon } from "@/components/icons";
 
-type Segment = "all" | "artists" | "non_artists" | "accepted" | "waitlisted" | "applicants";
+type Segment = "all" | "artists" | "non_artists" | "accepted" | "waitlisted" | "applicants" | "survey_pending";
 const SEGMENT_GROUPS: { label: string; options: { value: Segment; label: string }[] }[] = [
   {
     label: "Mailing list",
@@ -25,6 +25,7 @@ const SEGMENT_GROUPS: { label: string; options: { value: Segment; label: string 
     label: "This year’s applications",
     options: [
       { value: "accepted", label: "Accepted artists" },
+      { value: "survey_pending", label: "Accepted, haven’t answered the survey" },
       { value: "waitlisted", label: "Waitlisted" },
       { value: "applicants", label: "All applicants" },
     ],
@@ -93,7 +94,8 @@ export function Composer({
   const previewHtml = useMemo(() => {
     const sample = (body || "_Your message will appear here…_")
       .replace(/\{\{\s*first_name\s*\}\}/gi, "Friend")
-      .replace(/\{\{\s*name\s*\}\}/gi, "Friend");
+      .replace(/\{\{\s*name\s*\}\}/gi, "Friend")
+      .replace(/\{\{\s*survey_link\s*\}\}/gi, `/survey/preview`);
     return emailShell(renderMarkdown(sample));
   }, [body]);
 
@@ -211,6 +213,10 @@ export function Composer({
             className="font-mono"
             placeholder={"Hi friends,\n\nWe can't wait to see you at the market on..."}
           />
+          <p className="mt-1.5 text-xs text-ink-soft">
+            {"{{first_name}}"} is each person&apos;s first name. {"{{survey_link}}"} is each accepted artist&apos;s own
+            survey link, e.g. <code>{"[[Take the survey]]({{survey_link}})"}</code>.
+          </p>
         </Field>
 
         {msg && <StatusMessage>{msg}</StatusMessage>}

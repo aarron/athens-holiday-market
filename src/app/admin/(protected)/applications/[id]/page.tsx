@@ -36,6 +36,9 @@ import { Card } from "@/components/ui/card";
 import { paypalConfigured } from "@/lib/paypal";
 import { BackIcon, ExternalIcon, ArrowRightIcon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/button";
+import { getSurveyResponse } from "@/lib/survey-data";
+import { SurveyAnswers } from "@/components/admin/survey-answers";
+import type { Answers } from "@/lib/survey";
 
 export const metadata: Metadata = { title: "Application", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -77,12 +80,13 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
   const [app, jurors, me] = await Promise.all([getApplication(appId), getJurors(), getSessionUser()]);
   if (!app) notFound();
 
-  const [artistProfile, history, comms, nav, setupSentAt] = await Promise.all([
+  const [artistProfile, history, comms, nav, setupSentAt, survey] = await Promise.all([
     getArtistForApplication(appId),
     getParticipationHistory(app.email, app.name, appId),
     getEmailComms(app.email, app),
     getAdjacentApplications(appId),
     setupEmailSentAt(app),
+    getSurveyResponse(appId),
   ]);
   // Email history, plus the setup-details email (tracked outside Resend broadcasts).
   const emails = setupSentAt
@@ -322,6 +326,23 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             </ul>
             <CommentBox applicationId={app.id} />
           </div>
+
+          {survey && me?.role === "admin" && (
+            <div id="survey" className="rounded-xl bg-white p-6 shadow-[var(--shadow-card)]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-lg font-bold">Survey answers</h2>
+                <span className="text-xs text-ink-soft">
+                  {new Date(survey.updatedAt).toLocaleDateString()} ·{" "}
+                  <Link href="/admin/survey" className="underline hover:text-ink">
+                    All answers
+                  </Link>
+                </span>
+              </div>
+              <div className="mt-4">
+                <SurveyAnswers answers={survey.answers as Answers} />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sidebar */}

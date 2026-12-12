@@ -10,7 +10,16 @@ export const SURVEY_KEY = "2026-artists";
 export const SURVEY_TITLE = "How did the market go?";
 
 export type Question =
-  | { id: string; kind: "choice"; prompt: string; options: string[]; required?: boolean; followUp?: string }
+  | {
+      id: string;
+      kind: "choice";
+      prompt: string;
+      options: string[];
+      required?: boolean;
+      followUp?: string;
+      /** Only ask the follow-up for these answers (default: any answer). */
+      followUpWhen?: string[];
+    }
   | { id: string; kind: "multi"; prompt: string; options: string[]; hint?: string }
   | { id: string; kind: "stars"; prompt: string; required?: boolean; low: string; high: string }
   | { id: string; kind: "grid"; prompt: string; rows: { id: string; label: string }[]; options: string[] }
@@ -44,12 +53,13 @@ export const SURVEY: Section[] = [
         prompt: "Would you apply again next year?",
         options: ["Definitely", "Probably", "Not sure", "Probably not", "Definitely not"],
         required: true,
+        followUp: "What's keeping you from applying again?",
+        followUpWhen: ["Probably not", "Definitely not"],
       },
     ],
   },
   {
     title: "Sales & traffic",
-    intro: "No numbers needed. We just want to know how it felt.",
     questions: [
       {
         id: "sales_feeling",
@@ -148,6 +158,11 @@ export const SURVEY: Section[] = [
   },
 ];
 
+/** Whether a choice question's follow-up applies to the picked answer. */
+export function asksFollowUp(q: { followUp?: string; followUpWhen?: string[] }, picked: string | undefined): boolean {
+  return !!q.followUp && !!picked && (!q.followUpWhen || q.followUpWhen.includes(picked));
+}
+
 export const QUESTIONS = SURVEY.flatMap((s) => s.questions);
 
 export type Answers = Record<string, string | string[] | Record<string, string>>;
@@ -166,7 +181,8 @@ export function cleanAnswers(raw: unknown): { answers: Answers } | { missing: st
     if (q.kind === "choice") {
       if (typeof v === "string" && q.options.includes(v)) out[q.id] = v;
       const note = input[`${q.id}_note`];
-      if (q.followUp && typeof note === "string" && note.trim()) out[`${q.id}_note`] = note.trim().slice(0, MAX_TEXT);
+      if (q.followUp && asksFollowUp(q, out[q.id] as string | undefined) && typeof note === "string" && note.trim())
+        out[`${q.id}_note`] = note.trim().slice(0, MAX_TEXT);
     } else if (q.kind === "stars") {
       if (typeof v === "string" && ["1", "2", "3", "4", "5"].includes(v)) out[q.id] = v;
     } else if (q.kind === "multi") {

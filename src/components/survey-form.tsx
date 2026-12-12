@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { submitSurvey } from "@/lib/survey-actions";
-import { SURVEY, type Answers, type Question } from "@/lib/survey";
+import { SURVEY, asksFollowUp, type Answers, type Question } from "@/lib/survey";
 import { Button } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 
@@ -198,7 +198,7 @@ function QuestionField({
             </label>
           ))}
         </div>
-        {q.followUp && cur && (
+        {asksFollowUp(q, cur) && (
           <div className="mt-4">
             <label htmlFor={`f-${noteId}`} className="text-sm font-semibold text-ink-soft">
               {q.followUp} <span className="font-normal">(optional)</span>

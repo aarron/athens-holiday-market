@@ -153,6 +153,13 @@ export const SURVEY: Section[] = [
     questions: [
       { id: "keep", kind: "text", prompt: "What should we keep doing?" },
       { id: "change", kind: "text", prompt: "What's one thing we should change for next year?" },
+      {
+        id: "recommend",
+        kind: "text",
+        prompt: "Are there other artists we should invite to apply next year?",
+        placeholder: "Their name, plus an email or website if you have one",
+      },
+      { id: "anything_else", kind: "text", prompt: "Anything else you'd like to tell us?" },
     ],
   },
 ];

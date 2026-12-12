@@ -156,7 +156,7 @@ export const SURVEY: Section[] = [
     title: "Last thoughts",
     questions: [
       { id: "keep", kind: "text", prompt: "What should we keep doing?" },
-      { id: "change", kind: "text", prompt: "What's one thing we should change for next year?" },
+      { id: "change", kind: "text", prompt: "What should we change for next year?" },
       {
         id: "recommend",
         kind: "people",

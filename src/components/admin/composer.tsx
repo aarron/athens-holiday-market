@@ -113,7 +113,16 @@ export function Composer({
     start(async () => {
       const r =
         mode === "schedule"
-          ? await scheduleBroadcast({ name, subject, body, segment, scheduledFor, draftId })
+          ? // The picker gives local wall time; send an absolute instant so the
+            // server (UTC) doesn't read 8:00 as 8:00 UTC.
+            await scheduleBroadcast({
+              name,
+              subject,
+              body,
+              segment,
+              scheduledFor: new Date(scheduledFor).toISOString(),
+              draftId,
+            })
           : await sendBroadcast({ name, subject, body, segment, draftId });
       if (r && "ok" in r && r.ok) {
         router.push("/admin/broadcasts#email");
